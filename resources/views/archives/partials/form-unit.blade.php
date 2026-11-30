@@ -25,7 +25,7 @@
             <input type="hidden" name="sub_department_id" :value="subDeptId === 'inti' ? '' : subDeptId">
             <select id="sub_department_id" class="control" x-model="subDeptId" @change="onHeaderSubDeptChange()">
                 <option value="">-- Pilih Sub-Departemen --</option>
-                <option value="inti">Inti Departemen</option>
+                <template x-if="hasCoreDocs() || subDeptId === 'inti'"><option value="inti">Inti Departemen</option></template>
                 <template x-for="s in subDepartments()" :key="s.id">
                     <option :value="String(s.id)" :selected="String(s.id) === subDeptId" x-text="s.code + ' - ' + s.name"></option>
                 </template>

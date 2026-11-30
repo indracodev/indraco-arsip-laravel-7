@@ -58,6 +58,9 @@
                     return this.departments.find(function (d) { return String(d.id) === id; }) || null;
                 },
                 subDepartments: function () { var d = this.dept(); return d ? d.sub_departments : []; },
+                /* "Inti Departemen" (no sub department) only when the department has document types at
+                   department level; a box already saved that way keeps the option (owner request 2026-11-30). */
+                hasCoreDocs: function () { var d = this.dept(); return !!d && d.master_archives.some(function (m) { return !m.sub_department_id; }); },
                 maxMonths: function () { var d = this.dept(); return d && LONG_PERIOD_CODES.indexOf(String(d.code).toUpperCase()) >= 0 ? 120 : 60; },
                 presets: function () { return this.maxMonths() === 120 ? [1, 3, 4, 6, 12, 15, 24, 60, 120] : [1, 3, 4, 6, 12, 15, 24, 60]; },
                 presetLabel: function (p) { return p + ' Bln' + (p === 120 ? ' (10 Thn)' : (p === 60 ? ' (5 Thn)' : '')); },
