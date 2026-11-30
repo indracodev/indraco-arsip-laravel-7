@@ -19,12 +19,13 @@
         <link rel="stylesheet" href="{{ \App\Support\Asset::url($stylesheet) }}">
     @endforeach
     <link rel="icon" type="image/png" href="{{ \App\Support\Asset::url('images/icon-192.png') }}">
+<script src="{{ \App\Support\Asset::url('js/print-frame.js') }}"></script>
 </head>
 <body>
 <main class="rp-page">
     <div class="rp-bar cluster no-print">
         <x-button variant="primary" onclick="window.print()">Cetak Formulir Perpanjangan</x-button>
-        <x-link-button :href="route('destructions.index', ['tab' => 'extensions'])">Kembali ke Retention Expiry &rarr;</x-link-button>
+        <x-link-button :href="route('destructions.index', ['tab' => 'extensions'])" data-print-back>Kembali ke Retention Expiry &rarr;</x-link-button>
     </div>
 
     <article class="rp">

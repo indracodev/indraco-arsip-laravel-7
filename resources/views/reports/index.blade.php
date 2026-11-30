@@ -15,8 +15,8 @@
         <x-slot:actions>
             <x-link-button :href="request()->fullUrl()" title="Segarkan Data Laporan"><x-icon name="refresh" />Refresh</x-link-button>
             <x-link-button :href="route('reports.export_csv', ['type' => $type] + $query)" title="Download Format CSV Spreadsheet">Export CSV</x-link-button>
-            <x-link-button :href="route('reports.print', ['type' => $type, 'auto_print' => 1] + $query)" variant="primary" target="_blank" title="Cetak atau Simpan PDF"><x-icon name="printer" />Cetak PDF</x-link-button>
-            <x-link-button :href="route('reports.print', ['type' => $type] + $query)" target="_blank" title="Buka Pratinjau di Tab Baru">Preview Tab</x-link-button>
+            <x-link-button :href="route('reports.print', ['type' => $type, 'auto_print' => 1] + $query)" variant="primary" data-print-modal title="Cetak atau Simpan PDF"><x-icon name="printer" />Cetak PDF</x-link-button>
+            <x-link-button :href="route('reports.print', ['type' => $type] + $query)" data-print-modal title="Buka Pratinjau Laporan">Pratinjau</x-link-button>
         </x-slot:actions>
     </x-page-header>
 

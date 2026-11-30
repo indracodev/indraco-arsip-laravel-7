@@ -45,9 +45,10 @@
             @endif
             <span class="badge badge--outline" x-text="boxes.length + ' Box • ' + totalItems() + ' Berkas'"></span>
             <span class="badge badge--success" x-show="restored" x-cloak title="Data formulir tersimpan otomatis di browser workstation">Draft Autosave: <span x-text="restored"></span></span>
-            {{-- Prints what is typed now (new tab, nothing saved): sign, scan, upload in Bagian 3, then submit. --}}
-            <x-button type="submit" form="archive-form" formaction="{{ route('archives.form_preview') }}" formtarget="_blank" formnovalidate
-                title="Buka Pratinjau & Cetak Form Pengajuan Dokumen dari isian formulir ini (tab baru, tidak menyimpan data)"><x-icon name="printer" />Form Pengajuan</x-button>
+            {{-- Laravel 7 modal: prints what is typed now (nothing saved), then sign, scan, upload in Bagian 3, submit.
+                 The form posts into the print modal's frame (public/js/print-modal.js); the paper is built on the server. --}}
+            <x-button type="submit" form="archive-form" formaction="{{ route('archives.form_preview') }}" formtarget="dms-print-frame" formnovalidate data-print-modal
+                title="Buka Pratinjau & Cetak Form Pengajuan Dokumen dari isian formulir ini (tidak menyimpan data)"><x-icon name="printer" />Form Pengajuan</x-button>
             @unless ($isEdit)
                 <x-link-button :href="route('archives.index', ['open_import' => 1])" title="Unggah template spreadsheet Excel (.xlsx) untuk mengisi banyak box dan berkas dokumen secara otomatis"><x-icon name="upload" />Impor Excel</x-link-button>
             @endunless

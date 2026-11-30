@@ -124,7 +124,7 @@
                     } else {
                         params.append('notes', this.$refs.notes ? this.$refs.notes.value : '');
                     }
-                    window.open(config.printUrl + '?' + params.toString(), '_blank', 'noopener');
+                    window.dmsPrintModal.open(config.printUrl + '?' + params.toString());
                 }
             };
         });

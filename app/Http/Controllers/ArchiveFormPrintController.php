@@ -13,7 +13,7 @@ use Illuminate\View\View;
 /**
  * Printable "Form Pengajuan" (A4, Laravel 7 form-pengajuan-modal). PIC Departemen print it from
  * the form they are typing, sign it, scan it and upload the scan before submitting the box, so
- * the form's button posts the unsaved input here (preview, new tab; nothing is saved). show() is
+ * the form's button posts the unsaved input into the print modal's frame (public/js/print-modal.js, nothing is saved). show() is
  * the same paper for a saved draft/submission (ArchivePolicy@view).
  */
 class ArchiveFormPrintController extends Controller

@@ -14,13 +14,14 @@
     @endforeach
     <link rel="icon" type="image/png" href="{{ \App\Support\Asset::url('images/icon-192.png') }}">
     <script src="{{ \App\Support\Asset::url('js/pages/reports-print.js') }}" defer></script>
+<script src="{{ \App\Support\Asset::url('js/print-frame.js') }}"></script>
 </head>
 <body @if ($autoPrint) data-auto-print @endif>
 <main class="rpt-page">
     <div class="rpt-bar cluster no-print">
         <strong class="rpt-bar__title">Pratinjau Laporan PDF - PT INDRACO</strong>
         <x-button variant="primary" data-print><x-icon name="printer" />Cetak / Simpan PDF (Ctrl+P)</x-button>
-        <x-link-button :href="route('reports.index', ['type' => $type])">Kembali</x-link-button>
+        <x-link-button :href="route('reports.index', ['type' => $type])" data-print-back>Kembali</x-link-button>
     </div>
 
     <article class="rpt">

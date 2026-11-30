@@ -45,7 +45,7 @@
                         @if ($file !== null)
                             <x-button size="sm" data-modal-open="file-viewer" data-file-index="{{ $file }}"><x-icon name="eye" />Lihat Bukti</x-button>
                         @else
-                            <x-link-button size="sm" :href="route('destructions.extend_print', $ext->archive_id)" target="_blank" rel="noopener"><x-icon name="printer" />Cetak Form</x-link-button>
+                            <x-link-button size="sm" :href="route('destructions.extend_print', $ext->archive_id)" data-print-modal><x-icon name="printer" />Cetak Form</x-link-button>
                         @endif
                         @if ($canProcess && $ext->approval_status === 'pending')
                             <form method="POST" action="{{ route('destructions.extensions.approve', $ext) }}">

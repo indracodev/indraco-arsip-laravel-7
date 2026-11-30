@@ -27,7 +27,7 @@
             @endcan
             @unless ($isPic)
                 @if ($canPrintLabel && $labelRoute)
-                    <x-link-button :href="route('archives.print_sticker', $archive)" title="Cetak Stiker Label Box">Cetak Label</x-link-button>
+                    <x-link-button :href="route('archives.print_sticker', $archive)" data-print-modal title="Cetak Stiker Label Box">Cetak Label</x-link-button>
                 @else
                     <x-button disabled aria-disabled="true" :title="! $canPrintLabel
                         ? ($archive->warehouse_location_id ? 'Label dinonaktifkan: Hanya dapat dicetak untuk arsip yang tersimpan di rak gudang atau perpanjangan (status saat ini: '.\App\Support\StatusLabel::archive($archive->status)['label'].')' : 'Label dinonaktifkan: Lokasi rak gudang belum ditentukan (tahap verifikasi/approval atau belum check-in ke rak)')

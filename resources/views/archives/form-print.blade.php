@@ -20,17 +20,18 @@
     @endforeach
     <link rel="icon" type="image/png" href="{{ \App\Support\Asset::url('images/icon-192.png') }}">
     <script src="{{ \App\Support\Asset::url('js/vendor/alpine.min.js') }}" defer></script>
+<script src="{{ \App\Support\Asset::url('js/print-frame.js') }}"></script>
 </head>
 <body>
 <main class="print-page" x-data="{ f: {{ \Illuminate\Support\Js::from($fields) }} }">
     <aside class="card print-panel no-print stack">
         <div class="cluster">
             <x-button variant="primary" @click="window.print()" title="Cetak langsung ke printer atau simpan sebagai PDF">Cetak Dokumen (Print / PDF)</x-button>
+            {{-- In the print modal (public/js/print-frame.js) this closes the modal; the typed-form preview has no page to go back to. --}}
             @if ($backUrl)
-                <x-link-button :href="$backUrl">Kembali</x-link-button>
+                <x-link-button :href="$backUrl" data-print-back>Kembali</x-link-button>
             @else
-                {{-- Opened in a new tab from the form being typed: closing it returns to that form. --}}
-                <x-button onclick="window.close()" title="Tutup tab ini dan kembali ke formulir pengajuan">Tutup</x-button>
+                <x-button data-print-back onclick="history.back()" title="Tutup pratinjau dan kembali ke formulir">Tutup</x-button>
             @endif
         </div>
         <p class="text-sm text-muted">Pratinjau formulir resmi A4. Kolom tabel terisi otomatis dari data box dan dokumen di formulir, dan masih bisa diubah langsung di kertas sebelum dicetak.</p>

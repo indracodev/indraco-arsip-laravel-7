@@ -1,13 +1,24 @@
 /* Shell behaviour shared by every page (deferred, before Alpine). */
 (function () {
+    /* Desktop client (DMS-Indraco-Client.exe, Laravel 7 head_assets): ?dms_client=desktop marks this
+       browser for a day, and the current page is remembered so the client reopens it after a reconnect. */
+    try {
+        if (location.search.indexOf('dms_client=desktop') !== -1) {
+            document.cookie = 'dms_client=desktop; path=/; max-age=86400; SameSite=Lax';
+        }
+        if (!/^\/(login|logout)?$/.test(location.pathname)) {
+            localStorage.setItem('indraco_dms_last_active_path', location.pathname + location.search);
+        }
+    } catch (e) { /* storage blocked */ }
+
     /* Anti double-submit: disable the submit buttons and show a spinner on the one used.
        A disabled button is left out of the submitted data, so the clicked button's name=value
        (e.g. submit_action=draft) is copied into a hidden input first. */
     document.addEventListener('submit', function (e) {
         var form = e.target;
         var submitter = e.submitter || form.querySelector('[type="submit"]');
-        /* A submit into a new tab (Form Pengajuan preview) leaves this page as it is: nothing to lock. */
-        if (e.defaultPrevented || form.hasAttribute('data-no-lock') || (submitter && submitter.getAttribute('formtarget') === '_blank')) { return; }
+        /* A submit into another frame (Form Pengajuan preview modal) leaves this page as it is: nothing to lock. */
+        if (e.defaultPrevented || form.hasAttribute('data-no-lock') || (submitter && submitter.hasAttribute('formtarget'))) { return; }
         var copy = form.querySelector('input[data-submitter-copy]');
         if (copy) { copy.remove(); }
         if (submitter && submitter.name) {

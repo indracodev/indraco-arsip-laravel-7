@@ -18,12 +18,13 @@
         <link rel="stylesheet" href="{{ \App\Support\Asset::url($stylesheet) }}">
     @endforeach
     <link rel="icon" type="image/png" href="{{ \App\Support\Asset::url('images/icon-192.png') }}">
+<script src="{{ \App\Support\Asset::url('js/print-frame.js') }}"></script>
 </head>
 <body>
 <main class="rp-page">
     <div class="rp-bar cluster no-print">
         <x-button variant="primary" onclick="window.print()">Cetak Dokumen BAP Ini</x-button>
-        <x-link-button :href="route('destructions.index', ['tab' => 'destructions'])">Kembali ke Modul Pemusnahan &rarr;</x-link-button>
+        <x-link-button :href="route('destructions.index', ['tab' => 'destructions'])" data-print-back>Kembali ke Modul Pemusnahan &rarr;</x-link-button>
     </div>
 
     <article class="rp">
@@ -65,11 +66,12 @@
         <div class="rp__box">
             <div><span class="rp__label">Metode Pemusnahan Fisik:</span><span class="rp__value">{{ $log->method }}</span></div>
             <div><span class="rp__label">Catatan Pelaksanaan &amp; Saksi:</span><span>{{ $log->notes ?? 'Pemusnahan berjalan sesuai SOP.' }}</span></div>
+            {{-- Downloads, not new tabs: the page may be shown inside the print modal of the desktop client. --}}
             <div class="rp__links no-print">
                 @if (filled($log->getAttribute($approvalField)))
-                    <a href="{{ route('files.preview', ['source' => 'destruction', 'id' => $log->id, 'field' => $approvalField]) }}" target="_blank" rel="noopener">Lihat Scan Approval Pemusnahan</a>
+                    <a href="{{ route('files.download', ['source' => 'destruction', 'id' => $log->id, 'field' => $approvalField]) }}" download>Unduh Scan Approval Pemusnahan</a>
                 @endif
-                <a href="{{ route('files.preview', ['source' => 'destruction', 'id' => $log->id, 'field' => 'certificate_file']) }}" target="_blank" rel="noopener">Lihat Lampiran Scan BAP / Dokumentasi</a>
+                <a href="{{ route('files.download', ['source' => 'destruction', 'id' => $log->id, 'field' => 'certificate_file']) }}" download>Unduh Lampiran Scan BAP / Dokumentasi</a>
             </div>
         </div>
 

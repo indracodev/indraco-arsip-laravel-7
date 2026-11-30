@@ -136,3 +136,8 @@ html.is-navigating body::after {
     animation: nav-dim 0.2s ease-out 0.4s forwards;
 }
 @keyframes nav-dim { to { opacity: 0.06; } }
+/* Server watchdog overlay (public/js/lan.js): covers the page while the server does not answer; the page
+   itself is untouched, so typed form data stays. */
+.offline { position: fixed; inset: 0; z-index: calc(var(--z-toast) + 2); display: flex; align-items: center; justify-content: center; padding: var(--space-4); background: var(--color-bg); }
+.offline__card { max-width: 32rem; width: 100%; text-align: center; align-items: center; padding: var(--space-6); }
+.offline__title { margin: 0; font-size: var(--text-lg); }

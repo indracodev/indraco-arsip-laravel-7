@@ -116,7 +116,7 @@
                     var params = new URLSearchParams();
                     this.selected.forEach(function (a) { params.append('archive_ids[]', a.id); });
                     if (this.purpose.trim()) { params.append('purpose', this.purpose.trim()); }
-                    window.open(config.printUrl + '?' + params.toString(), '_blank', 'noopener');
+                    window.dmsPrintModal.open(config.printUrl + '?' + params.toString());
                 }
             };
         });

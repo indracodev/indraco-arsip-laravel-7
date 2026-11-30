@@ -73,7 +73,9 @@ class DisplayPreferenceTest extends TestCase
         $this->assertStringContainsString("hasAttribute('data-user-prefs')", $prefs);
         $this->assertStringNotContainsString("getItem('app_font_size')", $prefs);
         $this->assertStringNotContainsString("getItem('dms_theme')", $prefs);
-        $this->assertStringNotContainsString('localStorage', $app);
+        // app.js keeps only the desktop client's last page in localStorage, no display preference.
+        $this->assertStringNotContainsString('app_font_size', $app);
+        $this->assertStringNotContainsString('dms_theme', $app);
         $this->assertStringNotContainsString('localStorage', $sound);
         $this->assertStringContainsString("'/profile/display'", $prefs);
         // The login page follows the last user's theme on this PC; only pages without login read it.

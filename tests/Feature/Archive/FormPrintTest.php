@@ -73,18 +73,18 @@ class FormPrintTest extends TestCase
 
     }
 
-    /** The button prints what is typed, before anything is saved (sign, scan, upload, then submit). */
-    public function test_form_button_prints_the_unsaved_input_in_a_new_tab_without_saving(): void
+    /** The button prints what is typed in a modal, before anything is saved (sign, scan, upload, then submit). */
+    public function test_form_button_prints_the_unsaved_input_in_a_modal_without_saving(): void
     {
         foreach (['/archives/create', "/archives/{$this->draftId($this->picHcs)}/edit"] as $page) {
             $this->actingAs($this->picHcs)->get($page)->assertOk()
-                ->assertSee('formaction="'.route('archives.form_preview').'" formtarget="_blank" formnovalidate', false);
+                ->assertSee('formaction="'.route('archives.form_preview').'" formtarget="dms-print-frame"', false)->assertSee('data-print-modal', false);
         }
         $archives = DB::table('archives')->count();
 
         $this->actingAs($this->picHcs)->post('/archives/form-pengajuan', $this->submission())->assertOk()
             ->assertSeeInOrder(['Human Capital', 'PIC_HCS', 'Box Kontrak 2026', '-', '6', '05-2027', 'Box Kontrak Payroll', 'PAY', '12', '11-2027'])
-            ->assertSee('window.close()', false);
+            ->assertSee('data-print-back', false)->assertSee('js/print-frame.js', false);
         $this->actingAs($this->picHcs)->put('/archives/form-pengajuan', $this->submission())->assertOk()->assertSee('Box Kontrak Payroll');
         $this->assertSame($archives, DB::table('archives')->count(), 'preview saves nothing');
     }

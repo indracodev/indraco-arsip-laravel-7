@@ -16,7 +16,7 @@
                 <td data-label="Pengaju / Approval">{{ $log->proposedBy->name ?? 'Gudang Specialist' }}</td>
                 <td data-label="Lampiran BAP">
                     @if (! empty($log->certificate_file))
-                        <x-link-button :href="route('destructions.bap', $log)" size="sm" target="_blank" title="Cetak Berita Acara Pemusnahan (BAP) dari Gudang"><x-icon name="printer" />Cetak BAP</x-link-button>
+                        <x-link-button :href="route('destructions.bap', $log)" size="sm" data-print-modal title="Cetak Berita Acara Pemusnahan (BAP) dari Gudang"><x-icon name="printer" />Cetak BAP</x-link-button>
                     @else
                         <span class="text-muted" title="File BAP belum diunggah oleh Gudang">Cetak BAP</span>
                     @endif

@@ -18,15 +18,20 @@
     <link rel="icon" type="image/png" href="{{ \App\Support\Asset::url('images/icon-192.png') }}">
     <script src="{{ \App\Support\Asset::url('js/vendor/qrcode.min.js') }}" defer></script>
     <script src="{{ \App\Support\Asset::url('js/pages/label-print.js') }}" defer></script>
+<script src="{{ \App\Support\Asset::url('js/print-frame.js') }}"></script>
 </head>
 <body class="lbl-body">
 <div class="lbl-sheet">
     <nav class="lbl-nav">
         <button type="button" class="lbl-btn" data-label-format>📋 Format: Stiker 10x10</button>
         <button type="button" class="lbl-btn" data-label-print>🖨️ Cetak Label</button>
-        <a class="lbl-btn" href="{{ $backUrl }}" data-label-back>&larr; Kembali</a>
+        <a class="lbl-btn" href="{{ $backUrl }}" data-label-back data-print-back>&larr; Kembali</a>
     </nav>
 
+    @if ($labels === [])
+        {{-- Batch print with a filter that matches no box (shown in the print modal, not a redirect). --}}
+        <p class="lbl-empty">Tidak ada data arsip yang memenuhi syarat untuk dicetak label.</p>
+    @endif
     @foreach ($labels as $label)
         <div class="lbl">
             <div class="lbl__head">
