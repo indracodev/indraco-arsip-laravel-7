@@ -76,6 +76,9 @@ class DisplayPreferenceTest extends TestCase
         $this->assertStringNotContainsString('localStorage', $app);
         $this->assertStringNotContainsString('localStorage', $sound);
         $this->assertStringContainsString("'/profile/display'", $prefs);
+        // The login page follows the last user's theme on this PC; only pages without login read it.
+        $this->assertStringContainsString('if (account) { prefs.rememberForLogin(prefs.theme); }', $prefs);
+        $this->assertSame(1, substr_count($prefs, "getItem('dms_login_theme')"));
     }
 
     public function test_default_font_size_is_always_14px_regardless_of_legacy_app_setting(): void

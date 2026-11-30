@@ -6,8 +6,10 @@
    - theme: data-user-theme (users.theme) light | dark | system, else light (owner decision).
      One-click toggle: any [data-theme-toggle] button or Alt+T switches light <-> dark and saves
      it to the account at once (POST /profile/display); "dms-theme" keeps the settings modal in sync;
-   - pages without login (login) use the defaults; their toggle is kept for the login page only
-     (localStorage "dms_login_theme", not a user's setting).
+   - the login page uses the theme of the last user on this PC (owner decision 2026-11-30): every
+     page after login and every saved theme writes localStorage "dms_login_theme", read ONLY by
+     pages without login (first time: light); its own toggle changes that key too. Pages after
+     login never read it.
    Keys older versions kept per browser (app_font_size, dms_theme, theme, dms_sound, sound_enabled,
    dms_layout) are removed on the first page after login.
    window.dmsPrefs.setFont(px) / setTheme(choice) / toggleTheme() / saveToAccount(fields) (app.js). */
@@ -49,7 +51,7 @@
             if (account) {
                 prefs.saveToAccount({ theme: choice });
             } else {
-                try { localStorage.setItem('dms_login_theme', choice); } catch (e) { /* storage blocked */ }
+                prefs.rememberForLogin(choice);
             }
             window.dispatchEvent(new CustomEvent('dms-theme', { detail: choice }));
         },
@@ -64,6 +66,7 @@
                 body: JSON.stringify(fields)
             }).then(function (res) {
                 if (!res.ok) { return false; }
+                if (fields.theme) { prefs.rememberForLogin(fields.theme); }
                 var names = { font_size: 'data-user-font-size', theme: 'data-user-theme', notification_sound: 'data-user-sound' };
                 Object.keys(fields).forEach(function (key) {
                     root.setAttribute(names[key], key === 'notification_sound' ? (fields[key] ? '1' : '0') : String(fields[key]));
@@ -77,6 +80,10 @@
                 button.setAttribute('aria-label', text);
                 button.setAttribute('title', text);
             });
+        },
+        /* The login page on this PC shows the last user's theme (pages without login only). */
+        rememberForLogin: function (theme) {
+            try { localStorage.setItem('dms_login_theme', theme); } catch (e) { /* storage blocked */ }
         },
         /* Swap theme-aware images (<img data-img-src-light="..." data-img-src-dark="...">). */
         syncImages: function () {
@@ -97,6 +104,7 @@
     prefs.setFont(stored.font);
     prefs.fit();
     prefs.setTheme(stored.theme || 'light'); /* nothing stored = light (owner decision), not the OS theme */
+    if (account) { prefs.rememberForLogin(prefs.theme); }
     document.addEventListener('DOMContentLoaded', function () {
         prefs.label();
         prefs.syncImages();
