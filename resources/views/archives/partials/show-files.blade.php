@@ -19,21 +19,6 @@
             @endforeach
         </div>
 
-        <x-modal id="file-viewer" title="Pratinjau Berkas">
-            <script type="application/json" id="file-viewer-files">@json($files)</script>
-            <div class="stack">
-                <div class="cluster" data-file-tabs>
-                    @foreach ($files as $file)
-                        <x-button size="sm" data-file-index="{{ $loop->index }}">{{ $file['name'] }}</x-button>
-                    @endforeach
-                </div>
-                <div class="file-viewer" data-file-stage aria-live="polite"></div>
-            </div>
-            <x-slot:footer>
-                <a class="btn" data-file-open target="_blank" rel="noopener">Buka di Tab Baru</a>
-                <a class="btn btn--primary" data-file-download download>Unduh</a>
-                <x-button data-modal-close>Tutup</x-button>
-            </x-slot:footer>
-        </x-modal>
+        <x-file-viewer :files="$files" tabs />
     @endif
 </x-card>

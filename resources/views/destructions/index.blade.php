@@ -53,14 +53,6 @@
     @include('destructions.partials.tab-'.$tab)
 
     @if ($allFiles !== [])
-        <x-modal id="file-viewer" title="Pratinjau Berkas">
-            <script type="application/json" id="file-viewer-files">@json($allFiles)</script>
-            <div class="file-viewer" data-file-stage aria-live="polite"></div>
-            <x-slot:footer>
-                <a class="btn" data-file-open target="_blank" rel="noopener">Buka di Tab Baru</a>
-                <a class="btn btn--primary" data-file-download download>Unduh</a>
-                <x-button data-modal-close>Tutup</x-button>
-            </x-slot:footer>
-        </x-modal>
+        <x-file-viewer :files="$allFiles" />
     @endif
 @endsection
