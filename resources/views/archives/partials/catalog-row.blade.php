@@ -51,23 +51,19 @@
     </td>
     <td data-label="PERIODE" class="table__nowrap">{{ $archive->effectivePeriode() }}</td>
     <td data-label="KONDISI FISIK">{{ $archive->physical_condition }}</td>
-    <td data-label="LOKASI RAK GUDANG" class="table__nowrap">
+    {{-- Colour on the cell itself, not on a wrapping span: the 50-row page must stay within 1.500 DOM elements. --}}
+    <td data-label="LOKASI RAK GUDANG" @class(['table__nowrap', 'text-muted' => $isOut, 'tone--danger' => ! $isOut && ! $archive->location])>
         @if ($isOut)
-            <span class="text-muted">- (Sudah Ditarik)</span>
+            - (Sudah Ditarik)
         @elseif ($archive->location)
             {{ $archive->displayLocation() }}
         @else
-            <span class="tone--danger">Belum Ditentukan</span>
+            Belum Ditentukan
         @endif
     </td>
-    <td data-label="MASA SIMPAN (EXPIRY)" class="table__nowrap">
-        @if ($expiry)
-            <span class="tone--{{ $expiry['tone'] }}">{{ $expiry['text'] }} {{ $expiry['note'] }}</span>
-        @else
-            -
-        @endif
-    </td>
+    <td data-label="MASA SIMPAN (EXPIRY)" @class(['table__nowrap', 'tone--'.($expiry['tone'] ?? '') => $expiry])>{{ $expiry ? $expiry['text'].' '.$expiry['note'] : '-' }}</td>
     <td data-label="STATUS"><x-badge-status :status="$archive->status" :rejected="$hasRevision" :destruction="$archive->destructionLog?->approval_status" short /></td>
+    <td data-label="TERAKHIR DIUBAH" class="table__nowrap">{{ $archive->updated_at?->format('d/m/Y H:i') ?? '-' }}</td>
     <td data-label="BERKAS">
         @if ($files > 0)
             <span class="badge badge--success" title="{{ $files }} berkas">Ada {{ $files }}</span>

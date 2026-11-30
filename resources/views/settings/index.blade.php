@@ -66,6 +66,7 @@
                     <x-button type="submit" variant="danger" data-confirm="PERINGATAN KRUSIAL: Apakah Anda yakin ingin MENGOSONGKAN SELURUH DATA PENGAJUAN BOX ARSIP? Seluruh arsip, butir dokumen, dan riwayat transaksi penarikan/pemusnahan akan DIHAPUS PERMANEN!" data-confirm-title="Hapus Seluruh Data Pengajuan Arsip" data-confirm-btn="Ya, Hapus Semua Arsip">Kosongkan Semua Arsip</x-button>
                 </form>
             </div>
+            @include('settings.partials.reset-data')
             <div class="maint">
                 <div><strong>Git Pull & Restart Server</strong><p class="text-sm text-muted">Mengambil kode terbaru dari Git (git pull), membersihkan cache Laravel, migrasi database, dan me-restart server otomatis. Backup otomatis dibuat lebih dulu.</p></div>
                 <form method="POST" action="{{ route('master.settings.git_pull_restart') }}">@csrf

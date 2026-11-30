@@ -91,6 +91,7 @@
                     <th>LOKASI RAK GUDANG</th>
                     @include('archives.partials.sort-header', ['column' => 'retention_expiry_date', 'label' => 'MASA SIMPAN (EXPIRY)'])
                     @include('archives.partials.sort-header', ['column' => 'status', 'label' => 'STATUS'])
+                    @include('archives.partials.sort-header', ['column' => 'updated_at', 'label' => 'TERAKHIR DIUBAH'])
                     <th>BERKAS</th>
                     <th class="table__actions">AKSI</th>
                 </tr>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AppSetting;
+use App\Models\Department;
 use App\Services\ActivityLogger;
 use App\Support\AppSettings;
 use Illuminate\Http\RedirectResponse;
@@ -32,6 +33,7 @@ class SettingController extends Controller
             'pingAlertThreshold' => (int) AppSettings::get('ping_alert_threshold_ms', '500'),
             'gitLog' => is_file($log) ? mb_substr((string) file_get_contents($log), -20000) : 'Belum ada log git-update yang tercatat.',
             'hasUpdateScript' => is_file(base_path('UPDATE-AND-RESTART.bat')),
+            'departments' => Department::query()->orderBy('code')->get(['id', 'code', 'name']),
         ]);
     }
 

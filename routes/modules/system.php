@@ -34,6 +34,7 @@ Route::middleware('role:admin')->group(function () {
         Route::post('/clear-logs', 'clear')->name('clear_logs')->defaults('target', 'logs');
         Route::post('/clear-box-allocations', 'clear')->name('clear_box_allocations')->defaults('target', 'box_allocations');
         Route::post('/clear-archives', 'clear')->name('clear_archives')->defaults('target', 'archives');
+        Route::post('/reset-data', 'reset')->name('reset_data');
         Route::post('/git-pull-restart', 'gitPull')->name('git_pull_restart');
     });
 

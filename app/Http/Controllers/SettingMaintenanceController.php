@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Actions\System\ClearSystemData;
+use App\Actions\System\ResetData;
+use App\Http\Requests\ResetDataRequest;
 use App\Services\ActivityLogger;
 use App\Services\DatabaseBackup;
 use DomainException;
@@ -42,6 +44,18 @@ class SettingMaintenanceController extends Controller
 
         try {
             $message = $clear->handle($target);
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', $message);
+    }
+
+    /** "Reset Data": chosen input/master data, kept departments untouched, backup first (ResetData). */
+    public function reset(ResetDataRequest $request, ResetData $reset): RedirectResponse
+    {
+        try {
+            $message = $reset->handle($request->targets(), $request->keptDepartments(), (int) $request->user()?->id);
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
