@@ -26,6 +26,9 @@
             Copyright &copy; {{ now()->year }} {{ $appName }}. All rights reserved
             <br>
             Developed by Tim WEBDEV.
+            {{-- Laravel 7 login taskbar: the server address this client is connected to. --}}
+            <br>
+            URL: <strong>{{ request()->getSchemeAndHttpHost() }}</strong> · Tekan F1 untuk bantuan
          </footer>
       </div>
    </main>

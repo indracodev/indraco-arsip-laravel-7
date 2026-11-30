@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Archive;
+use App\Models\BorrowingLog;
 use App\Models\Department;
 use App\Models\MasterArchive;
 use App\Models\User;
@@ -79,6 +80,34 @@ class ArchiveCatalog
             ->distinct()->pluck('document_type');
 
         return $master->concat($used)->map(fn ($t) => trim((string) $t))->unique()->sort()->values()->all();
+    }
+
+    /**
+     * Document types per sub department (Laravel 7 cascading "Tipe Dokumen" filter): Master Berkas and used
+     * types of that sub department, for public/js/pages/catalog-filter.js.
+     *
+     * @return array<int, list<string>>
+     */
+    public function documentTypesBySub(User $user): array
+    {
+        $pic = $user->role === User::ROLE_PIC_DEPT;
+        $rows = MasterArchive::query()->where('is_active', true)->whereNotNull('sub_department_id')
+            ->when($pic, fn ($q) => $q->where('department_id', $user->department_id))
+            ->whereNotNull('document_type')->where('document_type', '!=', '')
+            ->distinct()->get(['sub_department_id', 'document_type'])
+            ->concat(Archive::query()->visibleTo($user)->whereNotNull('sub_department_id')
+                ->whereNotNull('document_type')->where('document_type', '!=', '')
+                ->distinct()->get(['sub_department_id', 'document_type']));
+
+        return $rows->groupBy('sub_department_id')
+            ->map(fn ($group) => $group->pluck('document_type')->map(fn ($t) => trim((string) $t))->unique()->sort()->values()->all())
+            ->all();
+    }
+
+    /** Penarikan waiting for the warehouse to hand the box out (Laravel 7 catalog banner, PIC Gudang + admin). */
+    public function pendingDispatchCount(): int
+    {
+        return BorrowingLog::query()->whereIn('status', BorrowingList::ACTIVE)->count();
     }
 
     /**

@@ -26,6 +26,8 @@ class ArchiveCatalogController extends Controller
             'archives' => $catalog->paginate($user, $request->validated()),
             'departments' => $catalog->departments($user),
             'documentTypes' => $catalog->documentTypes($user),
+            'documentTypesBySub' => $catalog->documentTypesBySub($user),
+            'pendingDispatch' => $user->can('processWarehouse', Archive::class) ? $catalog->pendingDispatchCount() : 0,
             'isPic' => $user->role === User::ROLE_PIC_DEPT,
         ]);
     }

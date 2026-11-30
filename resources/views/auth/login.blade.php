@@ -14,12 +14,12 @@
          </div>
 
          {{-- No prefilled credentials (finding #1). Alt+E / Alt+P as in Laravel 7. --}}
-         <x-field label="NAMA PENGGUNA / EMAIL" for="email" error="email">
+         <x-field label="NAMA PENGGUNA / EMAIL [Alt+E]" for="email" error="email">
             <x-input name="email" type="email" :value="old('email')" required autofocus autocomplete="username"
                accesskey="e" placeholder="nama@indraco.com" />
          </x-field>
 
-         <x-field label="KATA SANDI / PASSWORD" for="password" error="password">
+         <x-field label="KATA SANDI / PASSWORD [Alt+P]" for="password" error="password">
             <x-password-input name="password" required autocomplete="current-password" accesskey="p" />
          </x-field>
 

@@ -60,8 +60,28 @@
         });
     });
 
+    /* F1 (Laravel 7 login / desktop shell): the keyboard shortcuts of the application. */
+    var HELP = [
+        '[F1]  Buka panduan pintasan ini',
+        '[F2]  Buat Draft Pengajuan Box baru (Katalog)',
+        '[F5]  Muat ulang data halaman',
+        '[F9]  Cetak Label sesuai filter (Katalog) / Pengaturan Tampilan (halaman lain)',
+        '[Ctrl + K]  Cari cepat box / arsip / rak',
+        '[Ctrl + P]  Cetak dokumen yang sedang dipratinjau',
+        '[Alt + T]  Ganti tema terang / gelap',
+        '[Alt + E] / [Alt + P]  Kolom email / password (halaman login)',
+        '[F]  Layar penuh pratinjau berkas',
+        '[Enter]  Kirim form',
+        '[Esc]  Tutup modal / kembali'
+    ].join('\n');
+
     /* Keyboard shortcuts kept from Laravel 7: an element with data-shortcut="F2" is clicked on F2; Ctrl+K focuses topbar search. */
     document.addEventListener('keydown', function (e) {
+        if (e.key === 'F1' && !e.ctrlKey && !e.altKey && window.showAlertModal) {
+            e.preventDefault();
+            window.showAlertModal(HELP, 'Bantuan & Pintasan Keyboard (F1)', 'info');
+            return;
+        }
         if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
             var search = document.getElementById('topbar-search');
             if (search && search.offsetParent !== null) {
@@ -73,11 +93,26 @@
         }
         if (document.body.classList.contains('modal-open') || e.ctrlKey || e.altKey || e.metaKey) { return; }
         var target = document.querySelector('[data-shortcut="' + e.key + '"]');
+        /* Laravel 7: F9 opens the settings where no page action owns it (the catalog's is "Cetak Label"). */
+        if (!target && e.key === 'F9' && document.getElementById('settings-modal')) {
+            e.preventDefault();
+            window.dmsModal.open('settings-modal');
+            return;
+        }
         if (!target) { return; }
         var typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
         if (e.key === 'Escape' && typing) { return; }
         e.preventDefault();
         target.click();
+    });
+
+    /* Caps Lock warning under a password field (Laravel 7 login), the [data-capslock] after its input group. */
+    ['keydown', 'keyup'].forEach(function (type) {
+        document.addEventListener(type, function (e) {
+            var group = e.target.closest && e.target.closest('.input-group');
+            var note = group && group.nextElementSibling;
+            if (note && note.hasAttribute('data-capslock') && e.getModifierState) { note.hidden = !e.getModifierState('CapsLock'); }
+        });
     });
 
     /* Show / hide a password field (login, change password). */

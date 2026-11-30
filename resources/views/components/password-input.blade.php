@@ -12,4 +12,5 @@
         aria-label="Lihat password"
     ><x-icon name="eye" class="password-toggle__show" /><x-icon name="eye-off" class="password-toggle__hide" /></button>
 </div>
+<p class="field__hint tone--warning" data-capslock hidden>⚠️ CAPS LOCK AKTIF! Periksa tombol Caps Lock keyboard Anda.</p>
 
