@@ -104,7 +104,7 @@
     }
 
     document.addEventListener('alpine:init', function () {
-        /* "Pengaturan Tampilan" (per browser): font size (Laravel 7 presets, 10-26px slider),
+        /* "Pengaturan Tampilan" (per account): font size (Laravel 7 presets, 10-26px slider),
            theme (Terang / Gelap / Ikuti Sistem; default Terang) and notification sound (public/js/prefs.js,
            sound.js). Font and theme apply live; all are stored on "Simpan", reverted on close. */
         window.Alpine.data('displaySettings', function () {
@@ -133,29 +133,19 @@
                 testSound: function () {
                     if (window.dmsSound) { window.dmsSound.play(true); }
                 },
+                /* Saved on the account only (users.font_size, theme, notification_sound): nothing is
+                   kept in this browser, so another user on this PC keeps their own display. */
                 save: function () {
-                    this.saved = { size: this.size, theme: this.theme, sound: this.sound };
-                    try {
-                        localStorage.setItem('app_font_size', this.size + 'px');
-                        localStorage.setItem('dms_theme', this.theme);
-                        localStorage.setItem('dms_sound', this.sound ? '1' : '0');
-                    } catch (e) { /* storage blocked */ }
-                    this.saveFontToAccount(this.size);
-                    window.dmsModal.close('settings-modal');
-                },
-                /* Font size also goes to the account (users.font_size, other PCs); the browser copy
-                   above keeps working if the request fails. */
-                saveFontToAccount: function (size) {
-                    var token = document.querySelector('meta[name="csrf-token"]');
-                    if (!token || !window.fetch) { return; }
-                    fetch('/profile/font-size', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token.content },
-                        body: JSON.stringify({ font_size: size })
-                    }).then(function (res) {
-                        if (res.ok) { document.documentElement.setAttribute('data-user-font-size', size); return; }
-                        window.showAlertModal('Ukuran font tersimpan di browser ini, tetapi gagal disimpan ke akun. Coba simpan lagi.', 'Pengaturan Tampilan');
-                    }).catch(function () { /* offline: kept in this browser */ });
+                    var self = this;
+                    var fields = { font_size: this.size, theme: this.theme, notification_sound: this.sound };
+                    prefs.saveToAccount(fields).then(function (ok) {
+                        if (!ok) {
+                            window.showAlertModal('Pengaturan tampilan gagal disimpan ke akun Anda. Periksa koneksi lalu coba simpan lagi.', 'Pengaturan Tampilan');
+                            return;
+                        }
+                        self.saved = { size: self.size, theme: self.theme, sound: self.sound };
+                        window.dmsModal.close('settings-modal');
+                    });
                 },
                 revert: function () {
                     this.apply(this.saved.size);

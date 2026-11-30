@@ -22,6 +22,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $department_id
  * @property string|null $phone
  * @property int|null $font_size px 10-26 chosen in Pengaturan Tampilan (NULL = not chosen)
+ * @property string|null $theme light | dark | system chosen in Pengaturan Tampilan (NULL = light)
+ * @property bool|null $notification_sound Suara Notifikasi (NULL = on)
  * @property string|null $remember_token
  * @property Carbon|null $email_verified_at
  * @property Carbon|null $created_at
@@ -53,6 +55,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'font_size' => 'integer',
+            'notification_sound' => 'boolean',
         ];
     }
 

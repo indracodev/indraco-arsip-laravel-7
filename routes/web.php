@@ -10,7 +10,7 @@ use App\Http\Controllers\BorrowingApprovalController;
 use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\ChangePasswordController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\FontSizeController;
+use App\Http\Controllers\DisplayPreferenceController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -24,7 +24,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class);
     Route::view('/profile/password', 'auth.change-password')->name('profile.password');
     Route::post('/profile/change-password', ChangePasswordController::class)->name('profile.change_password');
-    Route::post('/profile/font-size', FontSizeController::class)->name('profile.font_size');
+    Route::post('/profile/display', DisplayPreferenceController::class)->name('profile.display');
 
     // ARSIP: catalog + box submission (Laravel 7 URLs and names). Laravel 7 refused PIC Gudang
     // on create/store (admin passes every role check); edit/update/delete use ArchivePolicy.

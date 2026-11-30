@@ -18,7 +18,7 @@ class BaselineSchemaTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Indexes added after the baseline (R4); everything else is the Laravel 7 schema (+ users.font_size). */
+    /** Indexes added after the baseline (R4); everything else is the Laravel 7 schema (+ users.font_size, theme, notification_sound). */
     private const R4_INDEXES = [
         ['index', 'app_settings_key_unique', 'app_settings', 'CREATE UNIQUE INDEX "app_settings_key_unique" ON "app_settings" ("key")'],
         ['index', 'users_email_unique', 'users', 'CREATE UNIQUE INDEX "users_email_unique" ON "users" (lower(trim("email")))'],
@@ -60,13 +60,16 @@ class BaselineSchemaTest extends TestCase
         $this->assertSame(0, $exitCode, Artisan::output());
         $this->assertSame($this->withPostBaseline($schemaBefore), $this->normalizedSchema($pdo));
         $migrations = $pdo->query('SELECT migration FROM migrations ORDER BY id')->fetchAll(PDO::FETCH_COLUMN);
-        $this->assertSame([...$this->fixture()['l7_migrations'], '0001_01_01_000000_baseline_dms_schema', '2026_11_24_000001_add_unique_email_and_setting_key', '2026_11_24_000002_add_font_size_to_users'], $migrations);
+        $this->assertSame([...$this->fixture()['l7_migrations'], '0001_01_01_000000_baseline_dms_schema', '2026_11_24_000001_add_unique_email_and_setting_key', '2026_11_24_000002_add_font_size_to_users', '2026_11_30_101519_add_display_preferences_to_users'], $migrations);
         unset($rowsBefore['migrations']);
         $rowsAfter = $this->tableDump($pdo);
         unset($rowsAfter['migrations']);
-        // The only data change: the new nullable users.font_size column, NULL for every account.
-        $this->assertSame([null], array_values(array_unique(array_column($rowsAfter['users'], 'font_size'))));
-        $rowsAfter['users'] = array_map(fn (array $row): array => array_diff_key($row, ['font_size' => true]), $rowsAfter['users']);
+        // The only data change: the new nullable display preference columns, NULL for every account.
+        $added = ['font_size' => true, 'theme' => true, 'notification_sound' => true];
+        foreach (array_keys($added) as $column) {
+            $this->assertSame([null], array_values(array_unique(array_column($rowsAfter['users'], $column))), $column);
+        }
+        $rowsAfter['users'] = array_map(fn (array $row): array => array_diff_key($row, $added), $rowsAfter['users']);
         $this->assertSame($rowsBefore, $rowsAfter);
     }
 
@@ -109,7 +112,7 @@ class BaselineSchemaTest extends TestCase
     private function withPostBaseline(array $schema): array
     {
         $schema = array_map(fn (array $o): array => $o[1] === 'users' && $o[0] === 'table'
-            ? [$o[0], $o[1], $o[2], substr($o[3], 0, -1).', "font_size" integer)']
+            ? [$o[0], $o[1], $o[2], substr($o[3], 0, -1).', "font_size" integer, "theme" varchar, "notification_sound" tinyint(1))']
             : $o, [...$schema, ...self::R4_INDEXES]);
         usort($schema, fn (array $a, array $b): int => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
 

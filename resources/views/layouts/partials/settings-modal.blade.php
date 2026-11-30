@@ -1,10 +1,10 @@
 {{--
     Display settings (Alpine "displaySettings", public/js/app.js):
-    - font size (ASK 13): per account (users.font_size, POST profile.font_size on "Simpan") and
-      per browser (localStorage "app_font_size", same key as Laravel 7; L7 kept it globally in
-      app_settings);
-    - theme: "dms_theme" light | dark | system (default), public/js/prefs.js;
-    - notification sound: "dms_sound" (default on, like L7), public/js/sound.js.
+    all three PER ACCOUNT (POST profile.display on "Simpan", owner request 2026-11-30), never per
+    browser, so another user on a shared PC keeps their own display:
+    - font size (ASK 13): users.font_size;
+    - theme: users.theme light | dark | system (default light), public/js/prefs.js;
+    - notification sound: users.notification_sound (default on, like L7), public/js/sound.js.
     Logo / LAN alert / maintenance (admin): link to the "Pengaturan Sistem" page (settings.index).
 --}}
 <x-modal id="settings-modal" title="Pengaturan Sistem & Tampilan" x-data="displaySettings" @modal-closed="revert()">

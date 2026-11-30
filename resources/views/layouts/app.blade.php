@@ -8,8 +8,11 @@
    $appName = \App\Support\AppSettings::get('app_name');
 @endphp
 <!DOCTYPE html>
-<html lang="id" data-font-size="14px"
-   @if ($user->font_size) data-user-font-size="{{ $user->font_size }}" @endif>
+{{-- data-user-prefs: this page shows the account's own display choices (public/js/prefs.js), never the browser's. --}}
+<html lang="id" data-font-size="14px" data-user-prefs
+   @if ($user->font_size) data-user-font-size="{{ $user->font_size }}" @endif
+   @if ($user->theme) data-user-theme="{{ $user->theme }}" @endif
+   @if ($user->notification_sound === false) data-user-sound="0" @endif>
 
 <head>
    <meta charset="utf-8">
