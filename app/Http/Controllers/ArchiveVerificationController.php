@@ -33,7 +33,7 @@ class ArchiveVerificationController extends Controller
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
-        $target = $request->input('redirect_to') === 'index' ? route('archives.index') : route('archives.show', $archive);
+        $target = $this->target($request, $archive);
 
         return redirect($target)->with($approve ? 'success' : 'warning', $message);
     }
@@ -52,7 +52,22 @@ class ArchiveVerificationController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('archives.show', $archive)->with('success', $message);
+        $target = $this->target($request, $archive);
+
+        return redirect($target)->with('success', $message);
+    }
+
+    /**
+     * Where to go after the action: the page the quick modal was opened on (redirect_to=back: catalog with
+     * its filters, warehouse layout), the catalog (Laravel 7 redirect_to=index) or the archive detail.
+     */
+    private function target(Request $request, Archive $archive): string
+    {
+        return match ($request->input('redirect_to')) {
+            'back' => url()->previous(),
+            'index' => route('archives.index'),
+            default => route('archives.show', $archive),
+        };
     }
 
     private function user(Request $request): User

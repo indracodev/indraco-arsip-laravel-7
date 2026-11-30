@@ -11,6 +11,7 @@ use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\ChangePasswordController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DisplayPreferenceController;
+use App\Http\Controllers\QuickSearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -28,6 +29,8 @@ Route::middleware('auth')->group(function () {
     // ARSIP: catalog + box submission (Laravel 7 URLs and names). Laravel 7 refused PIC Gudang
     // on create/store (admin passes every role check); edit/update/delete use ArchivePolicy.
     Route::get('/archives', [ArchiveCatalogController::class, 'index'])->name('archives.index');
+    // Top bar search suggestions (Laravel 7 /api/search-archives, public/js/quick-search.js).
+    Route::get('/api/search-archives', QuickSearchController::class)->name('archives.search_api');
     Route::middleware('role:pic_dept')->group(function () {
         Route::get('/archives/create', [ArchiveSubmissionController::class, 'create'])->name('archives.create');
         Route::post('/archives', [ArchiveSubmissionController::class, 'store'])->name('archives.store');

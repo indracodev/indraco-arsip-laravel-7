@@ -1,6 +1,7 @@
 {{-- Detail Arsip, warehouse panels (Laravel 7 archives/show + catalog superadmin_status_modal):
      verification hub (pending_verification), rack check-in (approved_booked), status change.
-     Shown to PIC Gudang + admin only (ArchivePolicy@processWarehouse). --}}
+     Shown to PIC Gudang + admin only (ArchivePolicy@processWarehouse). Also the catalog / layout quick modal
+     (archives/partials/quick-archive, $quick): its forms then return to that page (redirect_to=back). --}}
 @can('processWarehouse', \App\Models\Archive::class)
     @push('scripts')
         <script src="{{ \App\Support\Asset::url('js/pages/verify-panel.js') }}" defer></script>
@@ -12,6 +13,7 @@
                 <form method="POST" action="{{ route('archives.verify', $archive) }}">
                     @csrf
                     <input type="hidden" name="action" value="approve">
+                    @isset($quick)<input type="hidden" name="redirect_to" value="back">@endisset
                     <x-button type="submit" variant="primary" data-confirm="Setujui pengajuan arsip dan generate nomor box otomatis?"
                         data-confirm-title="Persetujuan Arsip" data-confirm-type="success" data-confirm-btn="Ya, Setujui"
                         :title="'Nomor box berikutnya (pratinjau): '.app(\App\Services\NumberingService::class)->preview($archive)">Setujui & Generate Box</x-button>
@@ -24,6 +26,7 @@
             <form method="POST" action="{{ route('archives.verify', $archive) }}" class="stack">
                 @csrf
                 <input type="hidden" name="action" value="reject">
+                @isset($quick)<input type="hidden" name="redirect_to" value="back">@endisset
                 <x-field label="Alasan / Catatan Penolakan" for="rejection_note" required error="rejection_note">
                     <x-textarea name="rejection_note" rows="3" required maxlength="1000" placeholder="Tuliskan alasan penolakan secara jelas..." :value="old('rejection_note')" />
                 </x-field>
@@ -40,6 +43,7 @@
         <x-card title="Check-in Fisik & Penempatan Rak Gudang">
             <form method="POST" action="{{ route('archives.checkin', $archive) }}" class="stack">
                 @csrf
+                @isset($quick)<input type="hidden" name="redirect_to" value="back">@endisset
                 <div class="meta-grid">
                     <x-field label="Pilih Lokasi Rak Gudang Available" for="warehouse_location_id" required error="warehouse_location_id">
                         <select name="warehouse_location_id" id="warehouse_location_id" class="control" required>

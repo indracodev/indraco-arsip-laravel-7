@@ -144,6 +144,7 @@
         var id = Number(document.getElementById('wl-queue').value), q = queue.filter(function (x) { return x.id === id; })[0], info = $('queue-info');
         info.hidden = !q;
         modal.querySelector('[data-act="slot-assign"]').disabled = !q;
+        modal.querySelector('[data-act="queue-quick"]').disabled = !q;
         $('assign-label').textContent = q && !q.is_approved ? 'Verifikasi & Setujui (Approve)' : 'Alokasikan Box ke Slot';
         if (q) { info.textContent = (q.is_approved ? '✅ Sudah Disetujui (Siap Alokasi)' : '⏳ Antrean Verifikasi (Belum ACC)') + ' · ' + q.department_code + ' · ' + q.title + ' · Pengaju: ' + q.creator + ' | Periode: ' + q.periode + (q.box_number ? ' | Nomor Box: ' + q.box_number : ''); }
     }
@@ -167,6 +168,10 @@
         },
         'slot-toggle': function () {
             act('slots/toggle-active', { slot_id: picked.id }, { title: 'Ubah Status Slot', type: 'warning', confirmText: 'Ya, Ubah', message: 'Ubah status aktif slot ' + picked.slot_code + '?' });
+        },
+        'queue-quick': function () {
+            var id = Number(document.getElementById('wl-queue').value);
+            if (id) { window.dmsQuick.open(WL.cfg.urls.archive + '/' + id + '/quick'); }
         },
         'slot-assign': function () {
             var id = Number(document.getElementById('wl-queue').value), q = queue.filter(function (x) { return x.id === id; })[0];

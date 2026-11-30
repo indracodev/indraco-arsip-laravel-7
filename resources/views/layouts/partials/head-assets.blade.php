@@ -8,6 +8,8 @@
 <script src="{{ \App\Support\Asset::url('js/prefs.js') }}"></script>
 <script src="{{ \App\Support\Asset::url('js/modal.js') }}" defer></script>
 <script src="{{ \App\Support\Asset::url('js/print-modal.js') }}" defer></script>
+<script src="{{ \App\Support\Asset::url('js/quick-modal.js') }}" defer></script>
+<script src="{{ \App\Support\Asset::url('js/quick-search.js') }}" defer></script>
 <script src="{{ \App\Support\Asset::url('js/app.js') }}" defer></script>
 @stack('scripts')
 <script src="{{ \App\Support\Asset::url('js/vendor/alpine.min.js') }}" defer></script>

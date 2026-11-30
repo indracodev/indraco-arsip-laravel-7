@@ -54,6 +54,8 @@
                         <div class="text-sm wl-queue-info" data-f="queue-info" hidden></div>
                         <p class="text-sm text-muted" data-f="queue-empty" hidden>Tidak ada antrean arsip yang belum memiliki rak.</p>
                         <x-button variant="primary" size="sm" data-act="slot-assign" disabled><span data-f="assign-label">Alokasikan Box ke Slot</span></x-button>
+                        {{-- Same warehouse panel as the catalog quick modal (verify / reject / check-in), back to this page. --}}
+                        <x-button size="sm" data-act="queue-quick" disabled title="Buka panel gudang arsip ini: setujui, tolak & minta revisi, atau check-in">Aksi Gudang (Tolak / Detail)</x-button>
                     </div>
                     @if ($isAdmin)
                         <x-button size="sm" data-act="slot-toggle"><span data-f="toggle-label"></span></x-button>

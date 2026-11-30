@@ -55,7 +55,8 @@ class ArchiveLabelController extends Controller
             ->get();
 
         if ($archives->isEmpty()) {
-            return redirect()->route('archives.index')->with('warning', 'Tidak ada data arsip yang memenuhi syarat untuk dicetak label.');
+            // The page opens in the print modal of the catalog: say it there instead of redirecting inside the frame.
+            return $this->page($archives, route('archives.index'));
         }
         ActivityLogger::log('ARCHIVE_PRINT', 'Mencetak batch label box arsip sebanyak '.$archives->count().' berkas.', 'DOKUMEN_ARSIP',
             ['count' => $archives->count(), 'archive_ids' => $archives->pluck('id')->all()], "Batch: {$archives->count()} Box");

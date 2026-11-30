@@ -128,7 +128,8 @@ class StatusAndLabelTest extends TestCase
         $this->actingAs($this->admin)->get("/archives/print-labels?ids={$a},{$b},{$draft}")->assertOk()
             ->assertSee('Label Box Gudang 10x10cm - 2 Arsip')->assertSee('IND/HCS/2026/0002')->assertDontSee('DRAFT-BOX');
         $this->actingAs($this->admin)->post('/archives/print-labels', ['ids' => [$a]])->assertOk()->assertSee('IND/HCS/2026/0001');
-        $this->actingAs($this->admin)->get("/archives/print-labels?ids={$draft}")->assertRedirect('/archives')
-            ->assertSessionHas('warning', 'Tidak ada data arsip yang memenuhi syarat untuk dicetak label.');
+        // Shown inside the print modal of the catalog: a message on the label page, not a redirect in the frame.
+        $this->actingAs($this->admin)->get("/archives/print-labels?ids={$draft}")->assertOk()
+            ->assertSee('Tidak ada data arsip yang memenuhi syarat untuk dicetak label.');
     }
 }

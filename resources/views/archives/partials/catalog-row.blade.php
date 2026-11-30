@@ -21,18 +21,18 @@
     };
     $expiry = \App\Support\ArchiveExpiry::for($archive);
     $files = $archive->fileCount();
+    /* Quick modals (public/js/quick-modal.js) on existing elements, no extra markup (DOM budget). */
+    $quick = $isWarehouse ? route('archives.quick', $archive) : null;
 @endphp
 <tr @class(['table__row--'.$tone => $tone])>
     <td data-label="" class="table__select"><input type="checkbox" value="{{ $archive->id }}" aria-label="Pilih {{ $archive->title }}"
         @if ($ownsDept && $archive->status === 'draft') name="ids[]" form="batch-delete-drafts" data-draft @endif
-        @if ($ownsDept && ! $activeBorrowing && $archive->status === 'in_warehouse') name="archive_ids[]" form="batch-borrow" data-borrowable @endif></td>
-    <td data-label="NO. BOX ARSIP" class="table__nowrap mono">
+        @if ($ownsDept && ! $activeBorrowing && $archive->status === 'in_warehouse') name="archive_ids[]" form="batch-borrow" data-borrowable @endif
+        @if ($isWarehouse && in_array($archive->status, \App\Http\Controllers\ArchiveLabelController::PRINTABLE, true)) data-labelable @endif></td>
+    {{-- Muted text on the cell, not a span: DOM budget (50 rows <= 1.500 elements). --}}
+    <td data-label="NO. BOX ARSIP" @class(['table__nowrap mono', 'text-muted' => ! $archive->box_number])>
         @if ($marker)<span class="badge badge--{{ $tone }}">{{ $marker }}</span>@endif
-        @if ($archive->box_number)
-            {{ $archive->box_number }}
-        @else
-            <span class="text-muted">- Belum ada box code -</span>
-        @endif
+        {{ $archive->box_number ?: '- Belum ada box code -' }}
     </td>
     <td data-label="JUDUL BERKAS & DEPT" class="table__wide">
         <a class="table__title" href="{{ route('archives.show', $archive) }}">{{ $archive->title }}</a>
@@ -52,7 +52,8 @@
     <td data-label="PERIODE" class="table__nowrap">{{ $archive->effectivePeriode() }}</td>
     <td data-label="KONDISI FISIK">{{ $archive->physical_condition }}</td>
     {{-- Colour on the cell itself, not on a wrapping span: the 50-row page must stay within 1.500 DOM elements. --}}
-    <td data-label="LOKASI RAK GUDANG" @class(['table__nowrap', 'text-muted' => $isOut, 'tone--danger' => ! $isOut && ! $archive->location])>
+    <td data-label="LOKASI RAK GUDANG" @class(['table__nowrap', 'text-muted' => $isOut, 'tone--danger' => ! $isOut && ! $archive->location])
+        @if ($quick && $archive->status === 'approved_booked') data-quick="{{ $quick }}" title="Klik untuk Check-In &amp; Penempatan Slot Rak" @endif>
         @if ($isOut)
             - (Sudah Ditarik)
         @elseif ($archive->location)
@@ -62,7 +63,7 @@
         @endif
     </td>
     <td data-label="MASA SIMPAN (EXPIRY)" @class(['table__nowrap', 'tone--'.($expiry['tone'] ?? '') => $expiry])>{{ $expiry ? $expiry['text'].' '.$expiry['note'] : '-' }}</td>
-    <td data-label="STATUS"><x-badge-status :status="$archive->status" :rejected="$hasRevision" :destruction="$archive->destructionLog?->approval_status" short /></td>
+    <td data-label="STATUS" @if ($quick && $user->isAdmin()) data-quick="{{ $quick }}" title="Klik untuk mengubah status workflow (Super Admin)" @endif><x-badge-status :status="$archive->status" :rejected="$hasRevision" :destruction="$archive->destructionLog?->approval_status" short /></td>
     <td data-label="TERAKHIR DIUBAH" class="table__nowrap">{{ $archive->updated_at?->format('d/m/Y H:i') ?? '-' }}</td>
     <td data-label="BERKAS">
         @if ($files > 0)
@@ -73,16 +74,19 @@
     </td>
     <td data-label="" class="table__actions">
             @if ($isWarehouse && $archive->status === 'pending_verification')
-                <x-link-button size="sm" variant="primary" :href="route('archives.show', $archive)" title="Verifikasi &amp; Penomoran Box Gudang">Verifikasi</x-link-button>
+                <x-link-button size="sm" variant="primary" :href="route('archives.show', $archive)" :data-quick="$quick" title="Verifikasi &amp; Penomoran Box Gudang">Verifikasi</x-link-button>
             @elseif ($isWarehouse && $archive->status === 'approved_booked')
-                <x-link-button size="sm" variant="primary" :href="route('archives.show', $archive)" title="Check-In &amp; Penempatan Slot Rak">Check-In Rak</x-link-button>
+                <x-link-button size="sm" variant="primary" :href="route('archives.show', $archive)" :data-quick="$quick" title="Check-In &amp; Penempatan Slot Rak">Check-In Rak</x-link-button>
             @elseif ($isWarehouse && in_array($archive->status, ['in_warehouse', 'pending_extension'], true) && $archive->warehouse_location_id)
-                <x-link-button size="sm" :href="route('archives.print_sticker', $archive)" title="Cetak Stiker Label Box">Label</x-link-button>
+                <x-link-button size="sm" :href="route('archives.print_sticker', $archive)" data-print-modal title="Cetak Stiker Label Box">Label</x-link-button>
             @endif
             @if ($ownsDept && ! $activeBorrowing && $archive->status === 'in_warehouse')
                 <x-link-button size="sm" :href="route('borrowings.create', ['archive_ids' => $archive->id, 'from' => 'archives'])">{{ $rejectedBorrowing ? 'Tarik Ulang' : 'Tarik' }}</x-link-button>
             @elseif ($activeBorrowing && $isPic && $ownsDept)
                 <span class="badge badge--info">Sedang Ditarik</span>
+            @endif
+            @if ($isWarehouse && $activeBorrowing && in_array($activeBorrowing->status, \App\Services\BorrowingList::ACTIVE, true))
+                <x-link-button size="sm" variant="primary" :href="route('borrowings.index')" :data-quick="route('borrowings.quick', $activeBorrowing)" title="Keluarkan Arsip Fisik dari Rak Gudang">Keluarkan</x-link-button>
             @endif
             {{-- Laravel 7: admin may edit any archive, PIC Departemen only their drafts (ArchivePolicy@update). --}}
             @if ($user->isAdmin() || ($ownsDept && $archive->status === 'draft'))

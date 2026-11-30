@@ -119,3 +119,5 @@ html, .lbl-body { margin: 0; padding: 0; background: #f8fafc; }
     .lbl:last-of-type { margin-bottom: 0; }
     .mode-a5 .a5 { width: 200mm; margin: 0 auto; box-shadow: none; break-inside: avoid; break-after: page; }
 }
+/* Batch print whose filter matched no box (archives/labels). */
+.lbl-empty { margin: 2rem auto; padding: 1rem; max-width: 30rem; text-align: center; border: 1px dashed #999; border-radius: 6px; font-family: Arial, sans-serif; }
