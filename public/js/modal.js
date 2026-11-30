@@ -1,5 +1,8 @@
 /* Modals and the central confirm dialog (no native confirm/alert, PROJECT_RULES_LAN_FRONTEND_OPS §6.3).
-   - [data-modal-open="id"] opens #id, [data-modal-close] closes, Esc / click outside closes.
+   - [data-modal-open="id"] opens #id, [data-modal-close] closes, Esc / click outside closes;
+     a .modal[data-modal-autoopen] opens on page load (form returned with validation errors);
+     <template data-modal-lazy> inside a modal becomes real content on the first open, so a modal
+     on every page (Ganti Password) costs no DOM elements until used (budget 1.500 per page).
    - window.showConfirmModal({title, message, type, confirmText, cancelText}) -> Promise<boolean>
    - <button|a data-confirm="message" data-confirm-title data-confirm-type data-confirm-btn data-confirm-cancel>
    Same contract as Laravel 7 layouts/partials/confirm_modal.blade.php. */
@@ -9,6 +12,8 @@
     function open(id, opener) {
         var modal = document.getElementById(id);
         if (!modal || !modal.hidden) { return; }
+        var lazy = modal.querySelector('template[data-modal-lazy]');
+        if (lazy) { lazy.replaceWith(lazy.content.cloneNode(true)); }
         modal.hidden = false;
         stack.push({ modal: modal, opener: opener || document.activeElement });
         document.body.classList.add('modal-open');
@@ -90,6 +95,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        var auto = document.querySelector('.modal[data-modal-autoopen]');
+        if (auto) { open(auto.id); }
         var modal = document.getElementById('confirm-modal');
         if (!modal) { return; }
         modal.querySelector('[data-confirm-ok]').addEventListener('click', function () { settle(true); close(modal); });

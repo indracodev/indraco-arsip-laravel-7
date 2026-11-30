@@ -24,12 +24,12 @@ class DisplayPreferenceTest extends TestCase
         $this->actingAs($user)->postJson('/profile/display', ['font_size' => 23, 'theme' => 'dark', 'notification_sound' => false])
             ->assertOk()->assertJson(['status' => 'success', 'font_size' => 23, 'theme' => 'dark', 'notification_sound' => false]);
 
-        $this->actingAs($user)->get('/profile/password')->assertOk()
+        $this->actingAs($user)->get('/archives')->assertOk()
             ->assertSee('data-user-prefs', false)
             ->assertSee('data-user-font-size="23"', false)
             ->assertSee('data-user-theme="dark"', false)
             ->assertSee('data-user-sound="0"', false);
-        $this->actingAs($other)->get('/profile/password')->assertOk()
+        $this->actingAs($other)->get('/archives')->assertOk()
             ->assertSee('data-user-prefs', false)
             ->assertDontSee('data-user-font-size', false)
             ->assertDontSee('data-user-theme', false)
@@ -87,7 +87,7 @@ class DisplayPreferenceTest extends TestCase
 
         $this->get('/login')->assertOk()->assertSee('data-font-size="14px"', false);
         $this->actingAs(User::factory()->create(['role' => 'pic_dept']))
-            ->get('/profile/password')->assertOk()
+            ->get('/archives')->assertOk()
             ->assertSee('data-font-size="14px"', false)
             ->assertDontSee('data-user-font-size', false);
     }

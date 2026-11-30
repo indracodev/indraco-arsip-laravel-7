@@ -7,9 +7,14 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * Self-service password change (Laravel 7 UserController@changePassword).
  * The current-password check happens in the controller to keep the Laravel 7 message.
+ * Own error bag: the top bar modal (layouts/partials/password-modal) reopens only for its own errors,
+ * never for a "password" error of another form (Kelola User).
  */
 class ChangePasswordRequest extends FormRequest
 {
+    /** @var string */
+    protected $errorBag = 'changePassword';
+
     /**
      * @return array<string, list<string>>
      */

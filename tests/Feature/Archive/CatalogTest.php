@@ -104,8 +104,10 @@ class CatalogTest extends TestCase
 
         $html = $this->actingAs($this->picHcs)->get('/archives?per_page=500')->assertOk()->getContent();
 
+        // <template data-modal-lazy> (Ganti Password modal on every page) is not part of the browser DOM
+        // until opened; DOMDocument does not know <template>, so its content is left out of the count.
         $dom = new \DOMDocument;
-        @$dom->loadHTML($html);
+        @$dom->loadHTML((string) preg_replace('#<template data-modal-lazy>.*?</template>#s', '', $html));
         $this->assertSame(50, substr_count($html, 'aria-label="Pilih Box '), 'per_page is capped at 50');
         $this->assertLessThanOrEqual(1500, $dom->getElementsByTagName('*')->length);
     }

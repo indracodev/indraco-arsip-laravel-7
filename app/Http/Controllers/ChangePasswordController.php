@@ -21,7 +21,7 @@ class ChangePasswordController extends Controller
 
         if (! Hash::check($request->string('current_password')->value(), $user->password)) {
             return back()
-                ->withErrors(['current_password' => 'Password saat ini yang Anda masukkan salah.'])
+                ->withErrors(['current_password' => 'Password saat ini yang Anda masukkan salah.'], 'changePassword')
                 ->withInput($request->except('current_password', 'password', 'password_confirmation'));
         }
 
@@ -43,6 +43,6 @@ class ChangePasswordController extends Controller
             return response()->json(['status' => 'success', 'message' => $message]);
         }
 
-        return back()->with('success', $message)->with('password_success', $message);
+        return back()->with('success', $message);
     }
 }

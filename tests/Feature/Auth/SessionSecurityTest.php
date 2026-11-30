@@ -28,7 +28,7 @@ class SessionSecurityTest extends TestCase
     /** Opens a page as $user and returns the password fingerprint AuthenticateSession stored. */
     private function sessionHashOf(User $user): string
     {
-        $this->actingAs($user)->get('/profile/password')->assertOk();
+        $this->actingAs($user)->get('/archives')->assertOk();
 
         return (string) session('password_hash_web');
     }
@@ -39,7 +39,7 @@ class SessionSecurityTest extends TestCase
         $this->flushSession();
         auth()->forgetGuards();
 
-        return $this->withSession(['password_hash_web' => $hash])->actingAs($user->fresh())->get('/profile/password');
+        return $this->withSession(['password_hash_web' => $hash])->actingAs($user->fresh())->get('/archives');
     }
 
     public function test_own_password_change_keeps_this_session_and_ends_the_others(): void
@@ -47,9 +47,9 @@ class SessionSecurityTest extends TestCase
         $user = User::factory()->create();
         $oldHash = $this->sessionHashOf($user);
 
-        $this->from('/profile/password')->post('/profile/change-password', ['current_password' => 'password', 'password' => 'baru123', 'password_confirmation' => 'baru123'])
-            ->assertRedirect('/profile/password');
-        $this->get('/profile/password')->assertOk();
+        $this->from('/archives')->post('/profile/change-password', ['current_password' => 'password', 'password' => 'baru123', 'password_confirmation' => 'baru123'])
+            ->assertRedirect('/archives');
+        $this->get('/archives')->assertOk();
         $this->assertAuthenticatedAs($user);
 
         $this->otherDevice($user, $oldHash)->assertRedirect('/login');

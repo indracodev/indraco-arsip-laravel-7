@@ -65,8 +65,8 @@
             <span class="topbar__divider" aria-hidden="true"></span>
             <div class="topbar__actions">
                @include('layouts.partials.notifications')
-               <x-link-button :href="route('profile.password')" variant="ghost" class="btn--icon" title="Ganti Password Saya"
-                  aria-label="Ganti Password Saya"><x-icon name="key" /></x-link-button>
+               <x-button variant="ghost" class="btn--icon" data-modal-open="password-modal" title="Ganti Password Saya"
+                  aria-label="Ganti Password Saya"><x-icon name="key" /></x-button>
                <form method="POST" action="{{ route('logout') }}">
                   @csrf
                   <x-button type="submit" variant="ghost" class="btn--icon" title="Keluar / Logout"
@@ -87,6 +87,7 @@
    <x-toast />
    <x-confirm-modal />
    @include('layouts.partials.settings-modal')
+   @include('layouts.partials.password-modal')
    @include('layouts.partials.expiry-modal')
 </body>
 

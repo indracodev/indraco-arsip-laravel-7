@@ -22,7 +22,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/dashboard', DashboardController::class);
-    Route::view('/profile/password', 'auth.change-password')->name('profile.password');
     Route::post('/profile/change-password', ChangePasswordController::class)->name('profile.change_password');
     Route::post('/profile/display', DisplayPreferenceController::class)->name('profile.display');
 

@@ -58,7 +58,7 @@ class LayoutTest extends TestCase
         $html = $this->actingAs($this->user('admin'))->get('/')->assertOk()->getContent();
 
         $this->assertMatchesRegularExpression(
-            '/<header class="topbar">.*topbar__col--app.*topbar__brand.*topbar__divider.*settings-modal.*data-theme-toggle.*data-lan.*topbar__col--search.*id="topbar-search".*topbar__col--account.*topbar__user.*topbar__divider.*data-notify-toggle.*profile\/password.*logout.*<\/header>/s',
+            '/<header class="topbar">.*topbar__col--app.*topbar__brand.*topbar__divider.*settings-modal.*data-theme-toggle.*data-lan.*topbar__col--search.*id="topbar-search".*topbar__col--account.*topbar__user.*topbar__divider.*data-notify-toggle.*data-modal-open="password-modal".*logout.*<\/header>/s',
             $html,
         );
     }
@@ -190,7 +190,7 @@ class LayoutTest extends TestCase
             ->assertSee('password-toggle__show', false)->assertSee('password-toggle__hide', false)
             ->assertSee('css/components.css?v=', false)->assertSee('id="confirm-modal"', false);
 
-        $this->actingAs($this->user('pic_dept', 'HCS'))->get('/profile/password')->assertOk()
+        $this->actingAs($this->user('pic_dept', 'HCS'))->get('/archives')->assertOk()
             ->assertSee('PASSWORD SAAT INI')->assertSee('PASSWORD BARU')->assertSee('(Min. 6 Karakter)')->assertSee('ULANGI PASSWORD BARU')
             ->assertSee('data-toggle-password="current_password"', false)
             ->assertSee('data-toggle-password="password"', false)
