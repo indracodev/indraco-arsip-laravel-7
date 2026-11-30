@@ -14,7 +14,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Form Pengajuan - {{ $archive->title }}</title>
+    <title>Form Pengajuan - {{ $title }}</title>
     @foreach (['css/tokens.css', 'css/base.css', 'css/components.css', 'css/pages/form-print.css'] as $stylesheet)
         <link rel="stylesheet" href="{{ \App\Support\Asset::url($stylesheet) }}">
     @endforeach
@@ -26,9 +26,14 @@
     <aside class="card print-panel no-print stack">
         <div class="cluster">
             <x-button variant="primary" @click="window.print()" title="Cetak langsung ke printer atau simpan sebagai PDF">Cetak Dokumen (Print / PDF)</x-button>
-            <x-link-button :href="$backUrl">Kembali</x-link-button>
+            @if ($backUrl)
+                <x-link-button :href="$backUrl">Kembali</x-link-button>
+            @else
+                {{-- Opened in a new tab from the form being typed: closing it returns to that form. --}}
+                <x-button onclick="window.close()" title="Tutup tab ini dan kembali ke formulir pengajuan">Tutup</x-button>
+            @endif
         </div>
-        <p class="text-sm text-muted">Pratinjau formulir resmi A4. Kolom tabel terisi otomatis dari data box dan dokumen yang tersimpan, dan masih bisa diubah langsung di kertas sebelum dicetak.</p>
+        <p class="text-sm text-muted">Pratinjau formulir resmi A4. Kolom tabel terisi otomatis dari data box dan dokumen di formulir, dan masih bisa diubah langsung di kertas sebelum dicetak.</p>
         <label class="field"><span class="field__label">NO. FORM</span>
             <input class="control" type="text" x-model="f.no_form" placeholder="Contoh: FPD/2026/10/001 (opsional)"></label>
         <label class="field"><span class="field__label">TANGGAL PENGAJUAN</span>

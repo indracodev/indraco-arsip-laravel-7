@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Archive;
+use App\Models\Department;
 use App\Models\SubDepartment;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -10,8 +11,9 @@ use Illuminate\Support\Carbon;
 /**
  * Content of the printed "Form Pengajuan" (Laravel 7 components/form-pengajuan-modal +
  * create/edit_modal_scripts: openFormPengajuanModal, populateFormRows, getDeptSubDeptDisplay,
- * getBoxPeriodEndFormatted), built on the server from the saved archive so the paper always
- * shows the saved data (Laravel 7 UAT note: "print form pengajuan simpan data tidak muncul").
+ * getBoxPeriodEndFormatted), built on the server so the paper never shows an empty table (Laravel 7
+ * UAT note: "print form pengajuan simpan data tidak muncul"): from a saved archive, or from the
+ * form as it is being typed (fromInput: printed, signed and scanned BEFORE the box is submitted).
  */
 final class ArchiveFormPrint
 {
@@ -26,11 +28,31 @@ final class ArchiveFormPrint
      */
     public function for(User $user, Archive $archive): array
     {
-        $boxes = $this->form->boxesOf($archive);
-        $headerSub = (string) ($archive->sub_department_id ?? '');
+        return $this->build($user, $archive->department, $archive->tgl_penyerahan ?? null, (string) ($archive->sub_department_id ?? ''), $this->form->boxesOf($archive));
+    }
+
+    /**
+     * The form as typed, nothing saved (the "Form Pengajuan" button of the create / edit form).
+     *
+     * @param  array{tgl_penyerahan?: string|null, sub_department_id?: string|null, boxes?: array<int|string, mixed>}  $input  validated
+     * @return array{fields: array<string, string>, rows: list<array{no: int, title: string, sub_dept: string, masa_simpan: string, period_end: string}>}
+     */
+    public function fromInput(User $user, ?Department $department, array $input): array
+    {
+        $handover = filled($input['tgl_penyerahan'] ?? null) ? Carbon::parse((string) $input['tgl_penyerahan']) : null;
+
+        return $this->build($user, $department, $handover, (string) ($input['sub_department_id'] ?? ''), $this->form->boxesFromInput($input['boxes'] ?? []));
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $boxes  form/print shape (ArchiveFormData)
+     * @return array{fields: array<string, string>, rows: list<array{no: int, title: string, sub_dept: string, masa_simpan: string, period_end: string}>}
+     */
+    private function build(User $user, ?Department $department, ?Carbon $handover, string $headerSub, array $boxes): array
+    {
         $subIds = array_map(fn (array $box): string => (string) ($box['sub_department_id'] ?: $headerSub), $boxes);
-        $subs = SubDepartment::query()->whereIn('id', array_filter($subIds))->get()->keyBy('id');
-        $handover = $archive->tgl_penyerahan ?? null;
+        // Only sub departments of this department: typed input can name any id.
+        $subs = SubDepartment::query()->whereIn('id', array_filter($subIds, 'is_numeric'))->where('department_id', $department?->id)->get()->keyBy('id');
 
         $rows = [];
         foreach ($boxes as $i => $box) {
@@ -52,7 +74,7 @@ final class ArchiveFormPrint
             'fields' => [
                 'no_form' => '',
                 'tanggal_pengajuan' => ($handover ?? now())->format('Y-m-d'),
-                'dept_display' => $this->deptDisplay($archive, $subIds, $subs->get((int) ($subIds[0] ?? 0))),
+                'dept_display' => $this->deptDisplay($department, $subIds, $subs->get((int) ($subIds[0] ?? 0))),
                 'pic_pemohon' => $user->name,
                 'tipe' => 'Simpan',
                 'catatan' => self::DEFAULT_NOTE,
@@ -68,9 +90,8 @@ final class ArchiveFormPrint
      *
      * @param  list<string>  $subIds
      */
-    private function deptDisplay(Archive $archive, array $subIds, ?SubDepartment $onlySub): string
+    private function deptDisplay(?Department $dept, array $subIds, ?SubDepartment $onlySub): string
     {
-        $dept = $archive->department;
         $deptName = $dept ? ($dept->name ?: $dept->code) : '';
         if (count(array_unique($subIds)) === 1 && $onlySub !== null && $deptName !== '') {
             return $deptName.' / '.($onlySub->name ?: $onlySub->code);

@@ -61,7 +61,7 @@ class ExtensionController extends Controller
         $months = max(1, min(120, (int) $request->query('months', 60)));
         $reason = mb_substr((string) $request->query('reason', ''), 0, 1000);
 
-        return view('archives.form-print', ['archive' => new Archive(['title' => 'Form Perpanjangan'])]
+        return view('archives.form-print', ['title' => 'Form Perpanjangan']
             + $print->for($this->user($request), DestructionController::chosen($request), $months, $reason))->with('backUrl', route('destructions.extend_form'));
     }
 

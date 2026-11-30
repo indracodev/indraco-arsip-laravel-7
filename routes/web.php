@@ -33,12 +33,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/archives', [ArchiveSubmissionController::class, 'store'])->name('archives.store');
         Route::post('/archives/batch-delete-drafts', [ArchiveSubmissionController::class, 'batchDestroy'])->name('archives.batch_delete_drafts');
         Route::post('/api/archives/check-similarity', ArchiveSimilarityController::class)->name('api.archives.check_similarity');
+        // "Form Pengajuan" of the form being typed (new tab, nothing saved); PUT = the edit form's method.
+        Route::match(['post', 'put'], '/archives/form-pengajuan', [ArchiveFormPrintController::class, 'preview'])->name('archives.form_preview');
     });
     Route::get('/archives/{archive}', [ArchiveCatalogController::class, 'show'])->name('archives.show')->whereNumber('archive');
     Route::get('/archives/{archive}/edit', [ArchiveSubmissionController::class, 'edit'])->name('archives.edit')->whereNumber('archive');
     Route::put('/archives/{archive}', [ArchiveSubmissionController::class, 'update'])->name('archives.update')->whereNumber('archive');
     Route::delete('/archives/{archive}', [ArchiveSubmissionController::class, 'destroy'])->name('archives.destroy')->whereNumber('archive');
-    Route::get('/archives/{archive}/form-pengajuan', ArchiveFormPrintController::class)->name('archives.form_print')->whereNumber('archive');
+    Route::get('/archives/{archive}/form-pengajuan', [ArchiveFormPrintController::class, 'show'])->name('archives.form_print')->whereNumber('archive');
 
     // FILE: preview (inline) / download (attachment) of a record's file column; never a raw path.
     // Replaces Laravel 7 files/stream/{path} + files/preview-stream (no login: findings #2).

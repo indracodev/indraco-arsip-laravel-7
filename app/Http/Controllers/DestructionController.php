@@ -84,7 +84,7 @@ class DestructionController extends Controller
         Gate::authorize('create', DestructionLog::class);
         $notes = mb_substr((string) $request->query('notes', ''), 0, 1000);
 
-        return view('archives.form-print', ['archive' => new Archive(['title' => 'Form Pemusnahan'])]
+        return view('archives.form-print', ['title' => 'Form Pemusnahan']
             + $print->for($this->user($request), self::chosen($request), null, $notes))->with('backUrl', route('destructions.propose'));
     }
 

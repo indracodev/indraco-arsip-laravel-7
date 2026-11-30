@@ -76,7 +76,7 @@ class BorrowingController extends Controller
         $archives = array_values(array_filter(array_map(fn (int $id): ?Archive => $found->get($id), $ids)));
         $purpose = $request->query('purpose');
 
-        return view('archives.form-print', ['archive' => new Archive(['title' => 'Form Penarikan'])]
+        return view('archives.form-print', ['title' => 'Form Penarikan']
             + $print->for($user, $archives, is_string($purpose) ? mb_substr($purpose, 0, 500) : null))
             ->with('backUrl', route('borrowings.create'));
     }

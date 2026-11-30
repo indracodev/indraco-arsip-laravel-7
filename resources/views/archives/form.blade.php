@@ -45,11 +45,9 @@
             @endif
             <span class="badge badge--outline" x-text="boxes.length + ' Box • ' + totalItems() + ' Berkas'"></span>
             <span class="badge badge--success" x-show="restored" x-cloak title="Data formulir tersimpan otomatis di browser workstation">Draft Autosave: <span x-text="restored"></span></span>
-            @if ($isEdit)
-                <x-link-button :href="route('archives.form_print', $archive)" title="Buka Pratinjau & Cetak Form Pengajuan Dokumen dari data tersimpan (simpan dulu perubahan yang belum disimpan)"><x-icon name="printer" />Form Pengajuan</x-link-button>
-            @else
-                <x-button disabled title="Simpan Sementara (Draft) dulu, lalu cetak Form Pengajuan dari halaman edit draft">Form Pengajuan</x-button>
-            @endif
+            {{-- Prints what is typed now (new tab, nothing saved): sign, scan, upload in Bagian 3, then submit. --}}
+            <x-button type="submit" form="archive-form" formaction="{{ route('archives.form_preview') }}" formtarget="_blank" formnovalidate
+                title="Buka Pratinjau & Cetak Form Pengajuan Dokumen dari isian formulir ini (tab baru, tidak menyimpan data)"><x-icon name="printer" />Form Pengajuan</x-button>
             @unless ($isEdit)
                 <x-link-button :href="route('archives.index', ['open_import' => 1])" title="Unggah template spreadsheet Excel (.xlsx) untuk mengisi banyak box dan berkas dokumen secara otomatis"><x-icon name="upload" />Impor Excel</x-link-button>
             @endunless
@@ -93,7 +91,7 @@
         </div>
     @endif
 
-    <form method="POST" enctype="multipart/form-data" class="stack" novalidate
+    <form method="POST" enctype="multipart/form-data" class="stack" novalidate id="archive-form"
         action="{{ $isEdit ? route('archives.update', $archive) : route('archives.store') }}">
         @csrf
         @if ($isEdit)

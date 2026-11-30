@@ -5,8 +5,9 @@
        (e.g. submit_action=draft) is copied into a hidden input first. */
     document.addEventListener('submit', function (e) {
         var form = e.target;
-        if (e.defaultPrevented || form.hasAttribute('data-no-lock')) { return; }
         var submitter = e.submitter || form.querySelector('[type="submit"]');
+        /* A submit into a new tab (Form Pengajuan preview) leaves this page as it is: nothing to lock. */
+        if (e.defaultPrevented || form.hasAttribute('data-no-lock') || (submitter && submitter.getAttribute('formtarget') === '_blank')) { return; }
         var copy = form.querySelector('input[data-submitter-copy]');
         if (copy) { copy.remove(); }
         if (submitter && submitter.name) {

@@ -85,6 +85,17 @@ final class ArchiveFormData
     }
 
     /**
+     * Boxes as typed in the form (request shape), in the form/print shape.
+     *
+     * @param  array<int|string, mixed>  $boxes
+     * @return list<array<string, mixed>>
+     */
+    public function boxesFromInput(array $boxes): array
+    {
+        return array_values(array_map(fn ($box): array => $this->formBox((array) $box), array_filter($boxes, 'is_array')));
+    }
+
+    /**
      * @param  array<string, mixed>  $box
      * @return array<string, mixed>
      */

@@ -62,7 +62,7 @@ class FormPrintTest extends TestCase
         $this->get("/archives/{$id}/form-pengajuan")->assertRedirect('/login');
     }
 
-    public function test_submitted_box_prints_its_own_row_and_edit_page_links_to_the_print(): void
+    public function test_submitted_box_prints_its_own_row(): void
     {
         $this->actingAs($this->picHcs)->post('/archives', $this->submission())->assertRedirect('/archives');
         $id = (int) DB::table('archives')->where('title', 'Box Kontrak Payroll')->value('id');
@@ -71,7 +71,32 @@ class FormPrintTest extends TestCase
             ->assertSeeInOrder(['Human Capital / Payroll', 'Box Kontrak Payroll', 'PAY', '12', '11-2027'])
             ->assertDontSee('Box Kontrak 2026');
 
-        $draft = $this->draftId($this->picHcs);
-        $this->actingAs($this->picHcs)->get("/archives/{$draft}/edit")->assertSee(route('archives.form_print', $draft), false);
+    }
+
+    /** The button prints what is typed, before anything is saved (sign, scan, upload, then submit). */
+    public function test_form_button_prints_the_unsaved_input_in_a_new_tab_without_saving(): void
+    {
+        foreach (['/archives/create', "/archives/{$this->draftId($this->picHcs)}/edit"] as $page) {
+            $this->actingAs($this->picHcs)->get($page)->assertOk()
+                ->assertSee('formaction="'.route('archives.form_preview').'" formtarget="_blank" formnovalidate', false);
+        }
+        $archives = DB::table('archives')->count();
+
+        $this->actingAs($this->picHcs)->post('/archives/form-pengajuan', $this->submission())->assertOk()
+            ->assertSeeInOrder(['Human Capital', 'PIC_HCS', 'Box Kontrak 2026', '-', '6', '05-2027', 'Box Kontrak Payroll', 'PAY', '12', '11-2027'])
+            ->assertSee('window.close()', false);
+        $this->actingAs($this->picHcs)->put('/archives/form-pengajuan', $this->submission())->assertOk()->assertSee('Box Kontrak Payroll');
+        $this->assertSame($archives, DB::table('archives')->count(), 'preview saves nothing');
+    }
+
+    public function test_preview_uses_the_pic_department_only_and_needs_the_create_role(): void
+    {
+        $boxes = $this->submission()['boxes'];
+        $boxes[0]['sub_department_id'] = (string) $this->hcsSub;
+
+        $this->actingAs($this->picFat)->post('/archives/form-pengajuan', ['department_id' => $this->hcs, 'boxes' => $boxes])->assertOk()
+            ->assertSee('Finance')->assertDontSee('Human Capital')->assertDontSee('Finance / Payroll')->assertDontSee('>PAY<', false);
+        $this->actingAs($this->admin)->post('/archives/form-pengajuan', ['department_id' => $this->hcs, 'boxes' => $boxes])->assertOk()->assertSee('Human Capital');
+        $this->actingAs($this->gudang)->post('/archives/form-pengajuan', $this->submission())->assertForbidden();
     }
 }
