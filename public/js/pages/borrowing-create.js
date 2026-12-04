@@ -36,6 +36,8 @@
                         var arc = self.find(id);
                         if (arc && !arc.busy && !self.isSelected(arc.id)) { self.selected.push(arc); }
                     });
+                    /* Laravel 7: leaving or reloading with unsent input asks first (public/js/app.js beforeunload). */
+                    window.dmsUnsaved = function () { return !submitted && (self.selected.length > 0 || self.purpose.trim() !== ''); };
                     this.$watch('selected', function () { self.saveDraft(); });
                     this.$watch('purpose', function () { self.saveDraft(); });
                 },
@@ -97,8 +99,8 @@
 
                 onSubmit: function (e) {
                     if (!this.canSubmit()) { e.preventDefault(); return; }
+                    /* The draft stays until the server saved the request (meta dms-clear-draft, public/js/app.js). */
                     submitted = true;
-                    try { localStorage.removeItem(DRAFT_KEY); } catch (err) { /* private mode */ }
                 },
 
                 saveDraft: function () {

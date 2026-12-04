@@ -29,7 +29,7 @@
         <x-slot:actions>
             <x-link-button :href="request()->fullUrl()" title="Refresh Data (F5)"><x-icon name="refresh" />Refresh (F5)</x-link-button>
             @can('create', \App\Models\BorrowingLog::class)
-                <x-link-button :href="route('borrowings.create', ['from' => 'borrowings'])" variant="primary" title="Ajukan Penarikan Berkas Baru"><x-icon name="plus" />Buat Pengajuan</x-link-button>
+                <x-link-button :href="route('borrowings.create', ['from' => 'borrowings'])" variant="primary" title="Ajukan Penarikan Berkas Baru (F2)" data-shortcut="F2"><x-icon name="plus" />Buat Pengajuan (F2)</x-link-button>
             @endcan
         </x-slot:actions>
     </x-page-header>

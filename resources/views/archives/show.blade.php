@@ -23,7 +23,7 @@
         <x-slot:actions>
             <x-link-button :href="request()->fullUrl()" title="Refresh Data (F5)"><x-icon name="refresh" />Refresh (F5)</x-link-button>
             @can('update', $archive)
-                <x-link-button :href="route('archives.edit', $archive)" variant="primary">{{ $archive->status === 'draft' ? 'Edit & Ajukan (F2)' : 'Edit Data' }}</x-link-button>
+                <x-link-button :href="route('archives.edit', $archive)" variant="primary" :data-shortcut="$archive->status === 'draft' ? 'F2' : null">{{ $archive->status === 'draft' ? 'Edit & Ajukan (F2)' : 'Edit Data' }}</x-link-button>
             @endcan
             @unless ($isPic)
                 @if ($canPrintLabel && $labelRoute)

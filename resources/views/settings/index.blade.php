@@ -55,8 +55,11 @@
     <x-card title="3. Pemeliharaan & Reset Database (Super Admin)">
         <div class="stack">
             <div class="maint">
-                <div><strong>Backup Database</strong><p class="text-sm text-muted">Unduh snapshot SQLite murni (VACUUM INTO, 100% konsisten & siap restore) ke komputer Anda.</p></div>
-                <form method="POST" action="{{ route('master.settings.backup_database') }}" data-no-lock>@csrf<x-button type="submit" variant="primary">Unduh .SQLite</x-button></form>
+                <div><strong>Backup Database</strong><p class="text-sm text-muted">Unduh salinan database ke komputer Anda: snapshot SQLite murni (VACUUM INTO, 100% konsisten & siap restore) atau file teks SQL Dump.</p></div>
+                <div class="cluster">
+                    <form method="POST" action="{{ route('master.settings.backup_database') }}" data-no-lock>@csrf<x-button type="submit" variant="primary" title="Snapshot biner SQLite asli (100% konsisten & siap restore)">Unduh .SQLite</x-button></form>
+                    <form method="POST" action="{{ route('master.settings.backup_database_sql') }}" data-no-lock>@csrf<x-button type="submit" title="SQL Dump teks standar">Unduh .SQL</x-button></form>
+                </div>
             </div>
             <div class="maint">
                 <div><strong>Kosongkan Log History</strong><p class="text-sm text-muted">Menghapus seluruh rekaman audit trail, riwayat aktivitas pengguna, dan log histori gudang. Backup otomatis dibuat lebih dulu.</p></div>

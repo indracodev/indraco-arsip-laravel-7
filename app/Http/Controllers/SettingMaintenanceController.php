@@ -7,12 +7,14 @@ use App\Actions\System\ResetData;
 use App\Http\Requests\ResetDataRequest;
 use App\Services\ActivityLogger;
 use App\Services\DatabaseBackup;
+use App\Services\SqlDump;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * "Pemeliharaan & Reset Database" of Pengaturan Sistem (admin only, Laravel 7 SettingController):
@@ -28,6 +30,25 @@ class SettingMaintenanceController extends Controller
         ActivityLogger::log('SYSTEM_DATABASE_BACKUP', "Membuat dan mengunduh snapshot database konsisten '{$name}'.", 'SETTINGS', ['filename' => $name, 'driver' => 'sqlite']);
 
         return response()->download($path, $name, ['Content-Type' => 'application/x-sqlite3', 'Cache-Control' => 'no-store'])->deleteFileAfterSend();
+    }
+
+    /** Laravel 7 "Backup Database .SQL": text dump of a consistent VACUUM INTO copy, streamed, copy removed after. */
+    public function backupSql(Request $request, DatabaseBackup $backup, SqlDump $dump): StreamedResponse
+    {
+        $name = 'backup_indraco_dms_'.date('Y_m_d_His').'.sql';
+        $path = $backup->temporary();
+        $user = (string) $request->user()?->name;
+        ActivityLogger::log('SYSTEM_DATABASE_BACKUP', "Membuat dan mengunduh SQL dump database '{$name}'.", 'SETTINGS', ['filename' => $name, 'driver' => 'sqlite', 'format' => 'sql']);
+
+        return response()->streamDownload(function () use ($dump, $path, $user): void {
+            $out = fopen('php://output', 'wb');
+            try {
+                $dump->write($path, $out, $user);
+            } finally {
+                fclose($out);
+                @unlink($path);
+            }
+        }, $name, ['Content-Type' => 'application/sql; charset=UTF-8', 'Cache-Control' => 'no-store']);
     }
 
     /**

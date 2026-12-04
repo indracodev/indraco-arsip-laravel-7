@@ -180,6 +180,33 @@
     background: var(--color-surface-alt);
 }
 .file-input input[type="file"] { max-width: 100%; font-size: var(--text-sm); }
+/* Card of the chosen file (public/js/file-input.js): thumbnail / PDF badge, name + size, Pratinjau, Hapus. */
+.file-preview {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+.file-preview__thumb {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.4286rem;
+    height: 3.4286rem;
+    object-fit: cover;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface-alt);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    color: var(--color-danger);
+}
+.file-preview__meta { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.file-preview__meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* filter-bar.css */
 /* <x-filter-bar>: GET form above a list; filters wrap, buttons stay at the end. */

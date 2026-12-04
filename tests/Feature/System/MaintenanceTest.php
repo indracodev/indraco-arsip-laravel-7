@@ -97,6 +97,26 @@ class MaintenanceTest extends TestCase
         $this->assertStringContainsString('backup_file', (string) $log?->properties);
     }
 
+    /** Laravel 7 ".SQL" backup: a dump that restores into an empty database with the same rows (SQLite quoting). */
+    public function test_sql_dump_restores_the_same_data_including_quotes_and_backslashes(): void
+    {
+        $id = $this->storedBox($this->hcs, 'BOX-1');
+        DB::table('archives')->where('id', $id)->update(['title' => "Kontrak O'Neil \ \"Utama\"\nbaris 2"]);
+
+        $response = $this->actingAs($this->admin)->post('/master/settings/backup-database-sql')->assertOk();
+        $sql = $response->streamedContent();
+
+        $this->assertStringContainsString('CREATE TABLE "archives"', $sql);
+        $this->assertSame([], glob($this->temp.'/storage/app/backup-tmp/*.sqlite') ?: [], 'temporary copy removed');
+        $restored = new PDO('sqlite::memory:');
+        $restored->exec($sql);
+        $this->assertSame("Kontrak O'Neil \ \"Utama\"\nbaris 2", $restored->query("SELECT title FROM archives WHERE id = {$id}")->fetchColumn());
+        foreach (['archives', 'archive_items', 'users', 'departments'] as $table) {
+            $this->assertSame(DB::table($table)->count(), (int) $restored->query("SELECT COUNT(*) FROM {$table}")->fetchColumn(), $table);
+        }
+        $this->assertSame(1, DB::table('activity_logs')->where('action', 'SYSTEM_DATABASE_BACKUP')->count());
+    }
+
     public function test_clear_logs_and_box_allocations(): void
     {
         $box = $this->storedBox($this->hcs, 'BOX-1');

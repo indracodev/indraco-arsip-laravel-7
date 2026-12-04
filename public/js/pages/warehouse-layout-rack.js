@@ -119,7 +119,7 @@
             $('slot-sub').textContent = a.sub_department || '';
             $('slot-expiry').textContent = a.expiry + (a.retention ? ' (' + a.retention + ')' : '');
             $('slot-link').href = WL.cfg.urls.archive + '/' + a.id + '?from=layout';
-            $('slot-label').href = WL.cfg.urls.archive + '/' + a.id + '/print-sticker';
+            $('slot-label').href = WL.cfg.urls.archive + '/' + a.id + '/print-sticker?format=a5';
             $('slot-label').hidden = !a.can_label;
             return;
         }

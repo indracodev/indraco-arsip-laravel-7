@@ -8,6 +8,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    /* ?format=a5 (warehouse layout "Cetak Label Box Form A5"): open in the A5 form layout. */
+    if (/[?&]format=a5/.test(location.search)) {
+        document.body.classList.add('mode-a5');
+        var toggle = document.querySelector('[data-label-format]');
+        if (toggle) { toggle.textContent = '📋 Format: Form A5'; }
+    }
+
     document.addEventListener('click', function (e) {
         if (e.target.closest('[data-label-print]')) { window.print(); return; }
         var format = e.target.closest('[data-label-format]');

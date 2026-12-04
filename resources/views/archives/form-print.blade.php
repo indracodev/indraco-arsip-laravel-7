@@ -24,9 +24,10 @@
 </head>
 <body>
 <main class="print-page" x-data="{ f: {{ \Illuminate\Support\Js::from($fields) }} }">
-    <aside class="card print-panel no-print stack">
-        <div class="cluster">
-            <x-button variant="primary" @click="window.print()" title="Cetak langsung ke printer atau simpan sebagai PDF">Cetak Dokumen (Print / PDF)</x-button>
+    <aside class="card print-panel no-print">
+        {{-- Sticky actions: they stay in view while the paper is scrolled. --}}
+        <div class="print-panel__actions">
+            <x-button variant="primary" @click="window.print()" title="Cetak langsung ke printer atau simpan sebagai PDF (Ctrl+P)"><x-icon name="printer" />Cetak Dokumen</x-button>
             {{-- In the print modal (public/js/print-frame.js) this closes the modal; the typed-form preview has no page to go back to. --}}
             @if ($backUrl)
                 <x-link-button :href="$backUrl" data-print-back>Kembali</x-link-button>
@@ -34,29 +35,42 @@
                 <x-button data-print-back onclick="history.back()" title="Tutup pratinjau dan kembali ke formulir">Tutup</x-button>
             @endif
         </div>
-        <p class="text-sm text-muted">Pratinjau formulir resmi A4. Kolom tabel terisi otomatis dari data box dan dokumen di formulir, dan masih bisa diubah langsung di kertas sebelum dicetak.</p>
-        <label class="field"><span class="field__label">NO. FORM</span>
-            <input class="control" type="text" x-model="f.no_form" placeholder="Contoh: FPD/2026/10/001 (opsional)"></label>
-        <label class="field"><span class="field__label">TANGGAL PENGAJUAN</span>
-            <input class="control" type="date" x-model="f.tanggal_pengajuan"></label>
-        <label class="field"><span class="field__label">DEPARTEMEN / SUB DEPT.</span>
-            <input class="control" type="text" x-model="f.dept_display"></label>
-        <label class="field"><span class="field__label">NAMA PIC / PEMOHON</span>
-            <input class="control" type="text" x-model="f.pic_pemohon" placeholder="Ketik nama lengkap pemohon..."></label>
-        <fieldset class="field">
-            <legend class="field__label">TIPE PENGAJUAN</legend>
-            <div class="cluster">
-                @foreach ($types as $type)
-                    <label class="checkbox"><input type="radio" value="{{ $type }}" x-model="f.tipe"><span>{{ $type }}</span></label>
-                @endforeach
-            </div>
-        </fieldset>
-        <label class="field"><span class="field__label">CATATAN FORMULIR</span>
-            <textarea class="control" rows="2" x-model="f.catatan" placeholder="Kondisi fisik Box dan dokumen..."></textarea></label>
-        <label class="field"><span class="field__label">Disetujui oleh (Atasan Langsung)</span>
-            <input class="control" type="text" x-model="f.approval_atasan" placeholder="Nama Atasan Langsung"></label>
-        <label class="field"><span class="field__label">Diketahui oleh (Pimpinan Departemen)</span>
-            <input class="control" type="text" x-model="f.approval_pimpinan" placeholder="Nama Pimpinan Departemen"></label>
+        <div class="print-panel__body stack">
+            <p class="text-sm text-muted">Pratinjau formulir resmi A4. Tabel terisi otomatis dari formulir dan masih bisa diubah langsung di kertas sebelum dicetak.</p>
+
+            <section class="stack print-panel__section">
+                <h2 class="print-panel__title">Identitas Formulir</h2>
+                <div class="print-panel__grid">
+                    <label class="field"><span class="field__label">NO. FORM</span>
+                        <input class="control" type="text" x-model="f.no_form" placeholder="FPD/2026/10/001"></label>
+                    <label class="field"><span class="field__label">TANGGAL PENGAJUAN</span>
+                        <input class="control" type="date" x-model="f.tanggal_pengajuan"></label>
+                </div>
+                <label class="field"><span class="field__label">DEPARTEMEN / SUB DEPT.</span>
+                    <input class="control" type="text" x-model="f.dept_display"></label>
+                <label class="field"><span class="field__label">NAMA PIC / PEMOHON</span>
+                    <input class="control" type="text" x-model="f.pic_pemohon" placeholder="Ketik nama lengkap pemohon..."></label>
+            </section>
+
+            <fieldset class="stack print-panel__section">
+                <legend class="print-panel__title">Tipe Pengajuan</legend>
+                <div class="print-panel__types">
+                    @foreach ($types as $type)
+                        <label class="print-panel__type"><input type="radio" value="{{ $type }}" x-model="f.tipe"><span>{{ $type }}</span></label>
+                    @endforeach
+                </div>
+            </fieldset>
+
+            <section class="stack print-panel__section">
+                <h2 class="print-panel__title">Catatan &amp; Tanda Tangan</h2>
+                <label class="field"><span class="field__label">CATATAN FORMULIR</span>
+                    <textarea class="control" rows="2" x-model="f.catatan" placeholder="Kondisi fisik Box dan dokumen..."></textarea></label>
+                <label class="field"><span class="field__label">DISETUJUI OLEH (ATASAN LANGSUNG)</span>
+                    <input class="control" type="text" x-model="f.approval_atasan" placeholder="Nama atasan langsung"></label>
+                <label class="field"><span class="field__label">DIKETAHUI OLEH (PIMPINAN DEPARTEMEN)</span>
+                    <input class="control" type="text" x-model="f.approval_pimpinan" placeholder="Nama pimpinan departemen"></label>
+            </section>
+        </div>
     </aside>
 
     <article class="fp" id="form-pengajuan-print-document">

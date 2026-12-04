@@ -18,6 +18,10 @@
    <meta charset="utf-8">
    <meta name="viewport" content="width=device-width, initial-scale=1">
    <meta name="csrf-token" content="{{ csrf_token() }}">
+   @if (session('clear_draft'))
+      {{-- The server saved the form: its browser autosave can go (public/js/app.js). --}}
+      <meta name="dms-clear-draft" content="{{ session('clear_draft') }}">
+   @endif
    <title>@yield('title') - {{ $appName }}</title>
    {{-- sound.js before Alpine (head-assets): the settings modal reads window.dmsSound on init. --}}
    <script src="{{ \App\Support\Asset::url('js/sound.js') }}" defer></script>

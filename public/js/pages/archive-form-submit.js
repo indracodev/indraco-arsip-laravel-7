@@ -27,24 +27,35 @@
             fileErrors: { scan_input_form: '', file: '' },
             restored: null,
 
+            hasContent: function () {
+                return this.boxes.some(function (b) { return b.title.trim() || b.items.some(function (it) { return it.document_name; }); });
+            },
             initSubmit: function () {
                 var self = this;
                 if (!config.autosave) { return; }
+                /* New form only (Laravel 7 create): leaving or reloading with unsent input asks first (app.js beforeunload). */
+                window.dmsUnsaved = function () { return !submitting && self.hasContent(); };
                 var draft = store('get');
                 if (draft && Number(draft.userId) === Number(config.userId) && Array.isArray(draft.boxes) && draft.boxes.length) {
                     this.boxes = draft.boxes.map(function (b) { return self.newBox(b, b.items || []); });
                     this.tglPenyerahan = draft.tglPenyerahan || this.tglPenyerahan;
+                    /* Laravel 7 restored the unit too: department (admin), header sub department, active box. */
+                    if (draft.deptId) { this.deptId = String(draft.deptId); }
+                    this.$nextTick(function () {
+                        if (draft.subDeptId !== undefined) { self.subDeptId = draft.subDeptId; }
+                        self.activeBox = Math.min(Number(draft.activeBox) || 0, self.boxes.length - 1);
+                    });
                     this.restored = draft.savedAt;
                 }
-                this.$watch('boxes', function () { self.queueAutosave(); });
-                this.$watch('tglPenyerahan', function () { self.queueAutosave(); });
+                ['boxes', 'tglPenyerahan', 'deptId', 'subDeptId', 'activeBox'].forEach(function (key) { self.$watch(key, function () { self.queueAutosave(); }); });
             },
             queueAutosave: function () {
                 var self = this;
                 clearTimeout(saveTimer);
                 saveTimer = setTimeout(function () {
-                    if (submitting || !self.boxes.some(function (b) { return b.title.trim() || b.items.some(function (it) { return it.document_name; }); })) { return; }
-                    store('set', { userId: config.userId, tglPenyerahan: self.tglPenyerahan, savedAt: new Date().toLocaleTimeString('id-ID'), boxes: JSON.parse(JSON.stringify(self.boxes)) });
+                    if (submitting || !self.hasContent()) { return; }
+                    store('set', { userId: config.userId, tglPenyerahan: self.tglPenyerahan, deptId: self.deptId, subDeptId: self.subDeptId, activeBox: self.activeBox,
+                        savedAt: new Date().toLocaleTimeString('id-ID'), boxes: JSON.parse(JSON.stringify(self.boxes)) });
                 }, 400);
             },
             clearSavedDraft: function () {
@@ -108,8 +119,9 @@
                 var self = this;
                 var found = this.problem(isFinal);
                 if (!found) {
+                    /* The autosave stays until the server saved the form (meta dms-clear-draft, public/js/app.js):
+                       a submit that never reaches a disconnected server keeps the typed data. */
                     submitting = true;
-                    store('remove');
                     return;
                 }
                 event.preventDefault();

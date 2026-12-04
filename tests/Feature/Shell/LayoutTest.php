@@ -53,6 +53,12 @@ class LayoutTest extends TestCase
         $response->assertSee('Buat Draft (F2)')->assertSee('data-shortcut="F2"', false);
     }
 
+    public function test_pic_dept_opens_a_new_penarikan_with_f2(): void
+    {
+        $this->actingAs($this->user('pic_dept', 'HCS'))->get('/borrowings')->assertOk()
+            ->assertSee('Buat Pengajuan (F2)')->assertSee('data-shortcut="F2"', false);
+    }
+
     public function test_topbar_uses_three_column_layout_with_app_search_and_account_zones(): void
     {
         $html = $this->actingAs($this->user('admin'))->get('/')->assertOk()->getContent();

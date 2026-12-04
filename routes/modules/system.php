@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 // SISTEM (Laravel 7 URLs and names). "/" + "/dashboard" stay in routes/web.php (DashboardController).
 // Everything except the realtime poll and the expiry list is admin only (findings #6, #10, #11).
 // Not rebuilt: /reports/data/{type} (report page renders on the server), /api/settings/current and
-// /api/health/connected-users (0 callers, triage), the .sql dump (only the VACUUM INTO snapshot),
+// /api/health/connected-users (0 callers, triage),
 // /master/settings/git-pull-log (the settings page shows the log), the diagnostics `?token=` key.
 
 // Realtime notifications + menu badges (all roles; events filtered per department).
@@ -31,6 +31,7 @@ Route::middleware('role:admin')->group(function () {
     Route::post('/settings/reset-logo', [SettingController::class, 'resetLogo'])->name('master.settings.reset_logo');
     Route::prefix('master/settings')->name('master.settings.')->controller(SettingMaintenanceController::class)->group(function () {
         Route::post('/backup-database', 'backup')->name('backup_database');
+        Route::post('/backup-database-sql', 'backupSql')->name('backup_database_sql');
         Route::post('/clear-logs', 'clear')->name('clear_logs')->defaults('target', 'logs');
         Route::post('/clear-box-allocations', 'clear')->name('clear_box_allocations')->defaults('target', 'box_allocations');
         Route::post('/clear-archives', 'clear')->name('clear_archives')->defaults('target', 'archives');

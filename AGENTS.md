@@ -18,6 +18,7 @@ Pintu masuk untuk semua agent (Claude Code, Antigravity, Codex, dll). Baca ini d
    | `blade-ui-components` | design system dan halaman |
    | `portable-runtime` | launcher, Caddy, php-cgi, PHP portable |
    | `behavior-parity-testing` | membandingkan hasil dengan Laravel 7 |
+   | `browser-e2e-testing` | uji alur di browser (Playwright/Chrome) sampai semua langkah selesai |
 5. `.agents/workflows/` — `start-session`, `triage`, `rebuild-module`, `verify`, `end-session`.
 
 ## Fakta singkat

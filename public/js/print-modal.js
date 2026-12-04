@@ -21,7 +21,7 @@
         modal.setAttribute('aria-modal', 'true');
         modal.setAttribute('aria-labelledby', ID + '-title');
         modal.innerHTML = '<div class="modal__dialog" tabindex="-1"><div class="modal__header">'
-            + '<h2 class="modal__title" id="' + ID + '-title">Pratinjau &amp; Cetak Dokumen</h2>'
+            + '<h2 class="modal__title" id="' + ID + '-title">Pratinjau Dokumen</h2>'
             + '<button type="button" class="btn btn--ghost btn--sm btn--icon" data-modal-close aria-label="Tutup" title="Tutup (Esc)">&times;</button>'
             + '</div><div class="modal__body"><iframe class="print-frame" name="dms-print-frame" title="Pratinjau dokumen"></iframe></div></div>';
         /* Unload the paper on close: the next open never flashes the previous document. */

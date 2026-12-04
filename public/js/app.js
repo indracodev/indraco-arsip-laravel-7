@@ -9,6 +9,9 @@
         if (!/^\/(login|logout)?$/.test(location.pathname)) {
             localStorage.setItem('indraco_dms_last_active_path', location.pathname + location.search);
         }
+        /* A form's browser autosave is removed only after the server saved that form (meta from the redirect). */
+        var clear = document.querySelector('meta[name="dms-clear-draft"]');
+        if (clear && /^dms_draft_[a-z_]+$/.test(clear.content)) { localStorage.removeItem(clear.content); }
     } catch (e) { /* storage blocked */ }
 
     /* Anti double-submit: disable the submit buttons and show a spinner on the one used.
@@ -37,14 +40,21 @@
        while the browser waits for the next page (links, GET filters, form posts, reloads all fire beforeunload).
        Downloads keep the page, so they are skipped; anything else unexpected clears itself after 8 s. */
     var navTimer = null, downloading = false;
-    var isDownload = function (url) { return /\/download(\?|$)|\/template(\?|$)|\/export-csv\/|\/backup-database(\?|$)/.test(url || ''); };
+    var isDownload = function (url) { return /\/download(\?|$)|\/template(\?|$)|\/export-csv\/|\/backup-database(-sql)?(\?|$)/.test(url || ''); };
     document.addEventListener('click', function (e) {
         var link = e.target.closest && e.target.closest('a[href]');
         downloading = !!link && (link.hasAttribute('download') || isDownload(link.href));
     }, true);
     document.addEventListener('submit', function (e) { downloading = isDownload(e.target.action); }, true);
-    window.addEventListener('beforeunload', function () {
+    window.addEventListener('beforeunload', function (e) {
         if (downloading) { downloading = false; return; }
+        /* Laravel 7 head_assets: a form with unsent input (window.dmsUnsaved, set by that form) asks before the page
+           is left or reloaded; no loading layer then, the user may stay. The typed data is also kept by autosave. */
+        if (window.dmsUnsaved && window.dmsUnsaved()) {
+            e.preventDefault();
+            e.returnValue = 'Data pengajuan formulir belum disimpan ke server. Apakah Anda yakin ingin meninggalkan atau memuat ulang halaman?';
+            return;
+        }
         document.documentElement.classList.add('is-navigating');
         clearTimeout(navTimer);
         navTimer = setTimeout(function () { document.documentElement.classList.remove('is-navigating'); }, 8000);
@@ -88,6 +98,16 @@
                 e.preventDefault();
                 search.focus();
                 search.select();
+            }
+            return;
+        }
+        /* Laravel 7: Ctrl+F focuses the page's own filter box (the one whose placeholder promises "(Ctrl+F)"). */
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'f') {
+            var filter = document.querySelector('main input[placeholder*="(Ctrl+F)"]');
+            if (filter && filter.offsetParent !== null) {
+                e.preventDefault();
+                filter.focus();
+                filter.select();
             }
             return;
         }

@@ -96,16 +96,19 @@ class ArchiveSubmissionController extends Controller
 
         return $this->run(fn () => $request->isDraft()
             ? $draft->handle($user, $department, $request->validated(), $uploads, $archive, $original)
-            : $submit->handle($user, $department, $request->validated(), $uploads, $archive, $original), withInput: true);
+            : $submit->handle($user, $department, $request->validated(), $uploads, $archive, $original), withInput: true,
+            clearDraft: $archive === null ? 'dms_draft_archive_create' : null);
     }
 
     /**
      * Run an action; business-rule refusals (DomainException) go back with their message,
-     * anything else is a real error (no SQL text shown to users).
+     * anything else is a real error (no SQL text shown to users). $clearDraft: the browser autosave of the new
+     * form is removed only once the server saved it (public/js/app.js), so a submit that never reached the
+     * server (disconnected) keeps the typed data for the next visit.
      *
      * @param  callable(): string  $action
      */
-    private function run(callable $action, bool $withInput = false): RedirectResponse
+    private function run(callable $action, bool $withInput = false, ?string $clearDraft = null): RedirectResponse
     {
         try {
             $message = $action();
@@ -115,7 +118,7 @@ class ArchiveSubmissionController extends Controller
             return $withInput ? $back->withInput() : $back;
         }
 
-        return redirect()->route('archives.index')->with('success', $message);
+        return redirect()->route('archives.index')->with('success', $message)->with('clear_draft', $clearDraft);
     }
 
     private function user(Request $request): User

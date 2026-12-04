@@ -63,7 +63,9 @@ class BorrowingController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route($request->input('from') === 'archives' ? 'archives.index' : 'borrowings.index')->with('success', $message);
+        // The browser autosave of the form is removed only now that the server saved it (public/js/app.js).
+        return redirect()->route($request->input('from') === 'archives' ? 'archives.index' : 'borrowings.index')
+            ->with('success', $message)->with('clear_draft', 'dms_draft_borrowing_create');
     }
 
     /** Printable "Form Penarikan" of the boxes chosen in the create form (opens in a new tab). */
