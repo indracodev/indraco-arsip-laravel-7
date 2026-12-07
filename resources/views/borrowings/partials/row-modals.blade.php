@@ -22,7 +22,7 @@
 
         <x-card title="Data Pengajuan & Fisik">
             <dl class="meta-grid">
-                <div><dt>Pemohon</dt><dd>{{ $log->borrower->name ?? 'User' }}<br><span class="text-muted text-sm">{{ $log->borrower->email ?? '-' }}</span></dd></div>
+                <div><dt>Pemohon</dt><dd>{{ $log->borrower_name ?? $log->borrower->name ?? 'User' }}<br><span class="text-muted text-sm">{{ $log->borrower->email ?? '-' }}</span></dd></div>
                 <div><dt>Departemen Box</dt><dd>{{ ($archive->department->name ?? '-').' ('.$deptCode.')' }}<br><span class="text-muted text-sm">{{ $archive->subDepartment->name ?? '-' }}</span></dd></div>
                 <div><dt>Lokasi Rak Gudang</dt><dd>{{ $location }}</dd></div>
                 <div><dt>Tgl Diajukan</dt><dd>{{ ($log->request_date ?? $log->created_at)?->format('d/m/Y H:i') ?? '-' }}</dd></div>
@@ -59,8 +59,8 @@
 
         <x-card title="Jejak Persetujuan & Penyerahan">
             <dl class="kv">
-                <div><dt>Approval Dept:</dt><dd>{{ $log->departmentApprovedBy->name ?? ($log->department_approval_by ? 'PIC Departemen' : '-') }} · {{ $log->department_approved_at?->format('d/m/Y H:i') ?? '-' }}</dd></div>
-                <div><dt>Pengeluaran Gudang:</dt><dd>{{ $log->picGudang->name ?? ($log->pic_gudang_id ? 'PIC Gudang' : '-') }} · {{ $log->borrow_date?->format('d/m/Y H:i') ?? 'Belum dikeluarkan fisik' }}</dd></div>
+                <div><dt>Approval Dept:</dt><dd>{{ $log->department_approval_by_name ?? $log->departmentApprovedBy->name ?? ($log->department_approval_by ? 'PIC Departemen' : '-') }} · {{ $log->department_approved_at?->format('d/m/Y H:i') ?? '-' }}</dd></div>
+                <div><dt>Pengeluaran Gudang:</dt><dd>{{ $log->pic_gudang_name ?? $log->picGudang->name ?? ($log->pic_gudang_id ? 'PIC Gudang' : '-') }} · {{ $log->borrow_date?->format('d/m/Y H:i') ?? 'Belum dikeluarkan fisik' }}</dd></div>
             </dl>
         </x-card>
 
@@ -102,7 +102,7 @@
                         <div><dt>No. Box Arsip</dt><dd class="mono">{{ $boxNumber }}</dd></div>
                         <div><dt>Lokasi Rak Gudang</dt><dd>{{ $location }}</dd></div>
                         <div><dt>Judul Berkas Arsip</dt><dd>{{ $title }}</dd></div>
-                        <div><dt>Pemohon Penarikan</dt><dd>{{ ($log->borrower->name ?? 'User').' ('.$deptCode.')' }}</dd></div>
+                        <div><dt>Pemohon Penarikan</dt><dd>{{ ($log->borrower_name ?? $log->borrower->name ?? 'User').' ('.$deptCode.')' }}</dd></div>
                     </dl>
                 </x-card>
                 <x-card title="Pemeriksaan Dokumen Pengajuan">
@@ -140,7 +140,7 @@
                 <dl class="kv">
                     <div><dt>No. Box Arsip:</dt><dd class="mono">{{ $boxNumber }}</dd></div>
                     <div><dt>Judul Berkas:</dt><dd>{{ $title }}</dd></div>
-                    <div><dt>Pemohon:</dt><dd>{{ ($log->borrower->name ?? 'User').' ('.$deptCode.')' }}</dd></div>
+                    <div><dt>Pemohon:</dt><dd>{{ ($log->borrower_name ?? $log->borrower->name ?? 'User').' ('.$deptCode.')' }}</dd></div>
                 </dl>
                 <x-field label="Alasan Penolakan" :for="'reason_'.$log->id" required error="reason"
                     hint="Jelaskan alasan penolakan secara jelas agar pemohon dapat memperbaiki dokumen formulir atau prosedur permohonan.">

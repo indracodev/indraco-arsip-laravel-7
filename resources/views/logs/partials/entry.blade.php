@@ -17,7 +17,7 @@
                     @endif
                 </td>
                 <td data-label="Lokasi Fisik Slot Rak">{{ $log->location->rack_code ?? ($log->archive?->location?->rack_code ?? 'Umum') }}</td>
-                <td data-label="PIC Gudang Penerima">{{ $log->picGudang->name ?? 'Gudang Specialist' }}</td>
+                <td data-label="PIC Gudang Penerima">{{ $log->pic_gudang_name ?? $log->picGudang->name ?? 'Gudang Specialist' }}</td>
                 <td data-label="Catatan Reception">{{ $log->notes ?? '-' }}</td>
             </tr>
         @endforeach

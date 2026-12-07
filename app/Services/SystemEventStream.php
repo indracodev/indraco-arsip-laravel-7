@@ -75,7 +75,7 @@ class SystemEventStream
                     'box_number' => $archive->box_number ?? '',
                     'title' => $archive->title ?? '',
                     'dept_code' => $archive->department->code ?? '',
-                    'borrower' => $log->borrower->name ?? '',
+                    'borrower' => $log->borrower_name ?? $log->borrower->name ?? '',
                     'borrower_user_id' => (int) $log->borrower_user_id,
                     'action_by_user_id' => $actionByUserId,
                 ]),

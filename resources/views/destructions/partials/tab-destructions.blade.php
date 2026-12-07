@@ -25,7 +25,7 @@
                     $approvalField = filled($log->approval_file) ? 'approval_file' : 'scan_approval_destruction';
                     $approval = $fileIndex(\App\Services\RetentionList::file('Approval Pemusnahan - '.$boxName, 'destruction', $log->id, $approvalField, $log->getAttribute($approvalField)));
                     $certificate = $fileIndex(\App\Services\RetentionList::file('BAP - '.$boxName, 'destruction', $log->id, 'certificate_file', $log->certificate_file));
-                    $executor = $log->proposedBy->name ?? 'Gudang Specialist';
+                    $executor = $log->proposed_by_name ?? $log->proposedBy->name ?? 'Gudang Specialist';
                     $early = in_array($log->approval_status, ['pending', 'approved'], true) ? app(\App\Services\RetentionCalculator::class)->earlyNote($archive) : null;
                 @endphp
                 <tr class="table__row--{{ $tone }}" data-search="{{ mb_strtolower($log->bap_number.' '.$archive->title.' '.$archive->box_number.' '.$label.' '.$log->method.' '.$executor) }}">

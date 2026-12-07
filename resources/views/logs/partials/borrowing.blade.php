@@ -14,10 +14,10 @@
                     <span class="mono">{{ $log->archive->box_number ?? '-' }}</span>
                     <span>{{ $log->archive->title ?? 'Arsip' }}</span>
                 </td>
-                <td data-label="Pemohon">{{ $log->borrower->name ?? 'User' }}</td>
+                <td data-label="Pemohon">{{ $log->borrower_name ?? $log->borrower->name ?? 'User' }}</td>
                 <td data-label="Tujuan Penarikan">{{ $log->purpose }}</td>
                 <td data-label="Status"><span class="badge">{{ $log->status }}</span></td>
-                <td data-label="Verifikasi Gudang">{{ $log->picGudang->name ?? 'System' }}</td>
+                <td data-label="Verifikasi Gudang">{{ $log->pic_gudang_name ?? $log->picGudang->name ?? 'System' }}</td>
             </tr>
         @endforeach
     </tbody>

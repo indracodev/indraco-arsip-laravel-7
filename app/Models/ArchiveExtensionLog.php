@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActorNames;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -23,9 +24,16 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $approved_at
  * @property string|null $rejection_note
  * @property Carbon|null $created_at
+ * @property string|null $proposed_by_name
+ * @property string|null $approved_by_name
  */
 class ArchiveExtensionLog extends Model
 {
+    use RecordsActorNames;
+
+    /** Actor id column => name kept as it was when the row was written (RecordsActorNames). */
+    public const ACTOR_NAMES = ['proposed_by_user_id' => 'proposed_by_name', 'approved_by_user_id' => 'approved_by_name'];
+
     protected $table = 'archive_extension_logs';
 
     protected $fillable = [

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActorNames;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -24,9 +25,17 @@ use Illuminate\Support\Carbon;
  * @property string|null $approval_notes
  * @property string|null $notes
  * @property Carbon|null $created_at
+ * @property string|null $proposed_by_name
+ * @property string|null $department_approval_by_name
+ * @property string|null $approved_by_dept_pic_name
  */
 class DestructionLog extends Model
 {
+    use RecordsActorNames;
+
+    /** Actor id column => name kept as it was when the row was written (RecordsActorNames). */
+    public const ACTOR_NAMES = ['proposed_by_user_id' => 'proposed_by_name', 'department_approval_by' => 'department_approval_by_name', 'approved_by_dept_pic_id' => 'approved_by_dept_pic_name'];
+
     protected $table = 'destruction_logs';
 
     protected $fillable = [

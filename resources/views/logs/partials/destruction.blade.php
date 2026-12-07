@@ -13,7 +13,7 @@
                 </td>
                 <td data-label="Tgl Pemusnahan">{{ $log->destruction_date?->format('d M Y') }}</td>
                 <td data-label="Metode Execution">{{ $log->method }}</td>
-                <td data-label="Pengaju / Approval">{{ $log->proposedBy->name ?? 'Gudang Specialist' }}</td>
+                <td data-label="Pengaju / Approval">{{ $log->proposed_by_name ?? $log->proposedBy->name ?? 'Gudang Specialist' }}</td>
                 <td data-label="Lampiran BAP">
                     @if (! empty($log->certificate_file))
                         <x-link-button :href="route('destructions.bap', $log)" size="sm" data-print-modal title="Cetak Berita Acara Pemusnahan (BAP) dari Gudang"><x-icon name="printer" />Cetak BAP</x-link-button>

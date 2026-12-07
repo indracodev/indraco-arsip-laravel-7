@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActorNames;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -33,9 +34,17 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $expected_return_date
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property string|null $borrower_name
+ * @property string|null $department_approval_by_name
+ * @property string|null $pic_gudang_name
  */
 class BorrowingLog extends Model
 {
+    use RecordsActorNames;
+
+    /** Actor id column => name kept as it was when the row was written (RecordsActorNames). */
+    public const ACTOR_NAMES = ['borrower_user_id' => 'borrower_name', 'department_approval_by' => 'department_approval_by_name', 'pic_gudang_id' => 'pic_gudang_name'];
+
     protected $table = 'borrowing_logs';
 
     protected $fillable = [

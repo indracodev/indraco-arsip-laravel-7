@@ -79,8 +79,8 @@
 
         <div class="rp__signs">
             @foreach ([
-                ['Dipelajari &amp; Diajukan Oleh,', 'Kurator Gudang Arsip', $log->proposedBy->name ?? 'Specialist Gudang'],
-                ['Disetujui Oleh,', 'Head of Department', $log->departmentApprovedBy->name ?? $log->approvedBy->name ?? 'PIC Departemen'],
+                ['Dipelajari &amp; Diajukan Oleh,', 'Kurator Gudang Arsip', $log->proposed_by_name ?? $log->proposedBy->name ?? 'Specialist Gudang'],
+                ['Disetujui Oleh,', 'Head of Department', $log->department_approval_by_name ?? $log->departmentApprovedBy->name ?? $log->approved_by_dept_pic_name ?? $log->approvedBy->name ?? 'PIC Departemen'],
                 ['Mengetahui &amp; Disaksikan,', 'Super Admin / Management', 'Direksi PT Indraco'],
             ] as [$caption, $role, $name])
                 <div>

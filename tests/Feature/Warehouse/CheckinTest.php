@@ -39,6 +39,18 @@ class CheckinTest extends TestCase
         $this->assertSame(0, $this->counter(), 'a numbered box keeps its number');
     }
 
+    public function test_entry_log_keeps_the_name_of_who_checked_in_after_the_account_is_renamed(): void
+    {
+        $this->gudang->forceFill(['name' => 'Budi Gudang'])->save();
+        $box = $this->box('Box Kontrak', 'approved_booked', 'IND/HCS/2026/0001');
+        $this->actingAs($this->gudang)->post("/archives/{$box}/checkin", ['warehouse_location_id' => $this->rack])->assertSessionHas('success');
+
+        $this->gudang->forceFill(['name' => 'Sari Pengganti'])->save();
+
+        $this->assertSame('Budi Gudang', DB::table('warehouse_entry_logs')->value('pic_gudang_name'));
+        $this->actingAs($this->admin)->get('/logs?tab=entry')->assertOk()->assertSee('Budi Gudang')->assertDontSee('Sari Pengganti');
+    }
+
     public function test_slots_are_never_double_booked(): void
     {
         DB::table('warehouse_rack_slots')->where('slot_code', 'B11')->update(['status' => 'filled', 'archive_id' => $this->box('Sudah di rak', 'in_warehouse', 'X-1')]);

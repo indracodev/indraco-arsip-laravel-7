@@ -30,14 +30,14 @@
                 <li class="is-success">
                     <strong>Check-in Gudang</strong>
                     <p class="text-sm">{{ $log->getAttribute('notes') }}</p>
-                    <span class="text-muted text-sm">{{ $log->picGudang->name ?? 'PIC Gudang' }} • {{ $log->getAttribute('entry_date')?->format('d/m/Y H:i') }}</span>
+                    <span class="text-muted text-sm">{{ $log->pic_gudang_name ?? $log->picGudang->name ?? 'PIC Gudang' }} • {{ $log->getAttribute('entry_date')?->format('d/m/Y H:i') }}</span>
                 </li>
             @endforeach
             @foreach ($archive->borrowingLogs as $log)
                 <li>
                     <strong>Penarikan ({{ strtoupper($log->status) }})</strong>
                     <p class="text-sm">Tujuan: {{ $log->getAttribute('purpose') }}</p>
-                    <span class="text-muted text-sm">{{ $log->borrower->name ?? 'User' }} • {{ $log->created_at?->format('d/m/Y') }}</span>
+                    <span class="text-muted text-sm">{{ $log->borrower_name ?? $log->borrower->name ?? 'User' }} • {{ $log->created_at?->format('d/m/Y') }}</span>
                 </li>
             @endforeach
             @if ($archive->destructionLog)

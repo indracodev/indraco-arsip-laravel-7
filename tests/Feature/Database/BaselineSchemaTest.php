@@ -18,10 +18,18 @@ class BaselineSchemaTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Indexes added after the baseline (R4); everything else is the Laravel 7 schema (+ users.font_size, theme, notification_sound). */
+    /** Indexes added after the baseline (R4); everything else is the Laravel 7 schema (+ users.font_size, theme, notification_sound, actor name columns). */
     private const R4_INDEXES = [
         ['index', 'app_settings_key_unique', 'app_settings', 'CREATE UNIQUE INDEX "app_settings_key_unique" ON "app_settings" ("key")'],
         ['index', 'users_email_unique', 'users', 'CREATE UNIQUE INDEX "users_email_unique" ON "users" (lower(trim("email")))'],
+    ];
+
+    /** Actor name columns kept on history rows (2026-12-07). */
+    private const ACTOR_NAME_COLUMNS = [
+        'archive_extension_logs' => ['proposed_by_name', 'approved_by_name'],
+        'borrowing_logs' => ['borrower_name', 'department_approval_by_name', 'pic_gudang_name'],
+        'destruction_logs' => ['proposed_by_name', 'department_approval_by_name', 'approved_by_dept_pic_name'],
+        'warehouse_entry_logs' => ['pic_gudang_name'],
     ];
 
     private ?string $legacyPath = null;
@@ -60,7 +68,7 @@ class BaselineSchemaTest extends TestCase
         $this->assertSame(0, $exitCode, Artisan::output());
         $this->assertSame($this->withPostBaseline($schemaBefore), $this->normalizedSchema($pdo));
         $migrations = $pdo->query('SELECT migration FROM migrations ORDER BY id')->fetchAll(PDO::FETCH_COLUMN);
-        $this->assertSame([...$this->fixture()['l7_migrations'], '0001_01_01_000000_baseline_dms_schema', '2026_11_24_000001_add_unique_email_and_setting_key', '2026_11_24_000002_add_font_size_to_users', '2026_11_30_101519_add_display_preferences_to_users'], $migrations);
+        $this->assertSame([...$this->fixture()['l7_migrations'], '0001_01_01_000000_baseline_dms_schema', '2026_11_24_000001_add_unique_email_and_setting_key', '2026_11_24_000002_add_font_size_to_users', '2026_11_30_101519_add_display_preferences_to_users', '2026_12_07_150340_add_actor_names_to_log_tables'], $migrations);
         unset($rowsBefore['migrations']);
         $rowsAfter = $this->tableDump($pdo);
         unset($rowsAfter['migrations']);
@@ -111,9 +119,21 @@ class BaselineSchemaTest extends TestCase
      */
     private function withPostBaseline(array $schema): array
     {
-        $schema = array_map(fn (array $o): array => $o[1] === 'users' && $o[0] === 'table'
-            ? [$o[0], $o[1], $o[2], substr($o[3], 0, -1).', "font_size" integer, "theme" varchar, "notification_sound" tinyint(1))']
-            : $o, [...$schema, ...self::R4_INDEXES]);
+        $schema = array_map(function (array $o): array {
+            if ($o[0] !== 'table') {
+                return $o;
+            }
+            if ($o[1] === 'users') {
+                return [$o[0], $o[1], $o[2], substr($o[3], 0, -1).', "font_size" integer, "theme" varchar, "notification_sound" tinyint(1))'];
+            }
+            if (isset(self::ACTOR_NAME_COLUMNS[$o[1]])) {
+                $columns = implode('', array_map(fn (string $c): string => "\"{$c}\" varchar, ", self::ACTOR_NAME_COLUMNS[$o[1]]));
+
+                return [$o[0], $o[1], $o[2], preg_replace('/foreign key\(/', $columns.'foreign key(', $o[3], 1)];
+            }
+
+            return $o;
+        }, [...$schema, ...self::R4_INDEXES]);
         usort($schema, fn (array $a, array $b): int => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
 
         return $schema;

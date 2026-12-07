@@ -1,6 +1,6 @@
 # Checklist Cutover DMS Arsip PT Indraco (Laravel 7 → Laravel 13)
 
-**Cutover** = hari peralihan resmi: L7 dihentikan, database + file scan **asli terbaru** dari L7 dipindah ke L13, lalu L13 melayani di alamat yang sama (`http://192.168.2.180:8000`). Pengguna dan exe klien tidak perlu diubah. Folder L7 **tidak diubah sama sekali**, jadi selalu bisa kembali (bagian F).
+**Cutover** = hari peralihan resmi: L7 dihentikan, database + file scan **L13 dari laptop** (master lengkap + arsip DM, keputusan 2026-12-07: data L7 **tidak dibawa**) dipasang di L13 server, lalu L13 melayani di alamat yang sama (`http://192.168.2.180:8000`). Pengguna dan exe klien tidak perlu diubah. Folder L7 **tidak diubah sama sekali**, jadi selalu bisa kembali (bagian F).
 
 Centang tiap kotak. Jangan lanjut ke langkah berikutnya bila ada yang gagal: berhenti dan catat pesannya.
 Perintah `php` di bawah dijalankan di **cmd** pada folder L13 server, sesudah:
@@ -22,22 +22,21 @@ set PHP=evironment\php-8.4.28-nts-Win32-vs17-x64\php.exe
   - `APP_URL=http://192.168.2.180:8000`, `SERVER_LAN_IP=192.168.2.180` (IP lain: `runbook-ganti-ip.md`)
   - `SESSION_SECURE_COOKIE=false` (selama masih HTTP `:8000`)
   - `DB_DATABASE` **tidak ada** (database selalu `database\database.sqlite` di folder L13)
-- [ ] **A6. Uji coba cek data (gladi).** Salin `database.sqlite` L7 ke folder sementara (L7 boleh tetap jalan), lalu:
+- [ ] **A6. Uji coba cek data (gladi).** Di laptop (folder L13, server lokal boleh jalan):
   ```bat
-  set DB_DATABASE=D:\gladi\database.sqlite
   %PHP% artisan config:clear
   %PHP% artisan dms:cutover-check
-  set DB_DATABASE=
   ```
-  Bagian **WAJIB BERES** harus `0` semua. Isi bagian **KEPUTUSAN PEMILIK** diputuskan sekarang (tabel di D3). Hasil di DB laptop (2026-11-26): wajib beres 0; 3 box `BOX-TEST-*` (#35, #36, #39), dept `TEST_DEPT` (#30, 1 arsip), user `pic_test_scope_check` (#32), judul "test" #25 `test-GA` (draft) dan #42 `box testing 01` (di gudang), arsip #96 memegang 2 slot (8101 `A1` = slot utama, 16001 `GUDANG R11`).
+  Bagian **WAJIB BERES** harus `0` semua. Sisa data uji di DB laptop diputuskan sekarang (tabel D3). 2026-12-07: arsip uji #37, #38, #86, #87, #110, #111, #131, user `pic_test_scope_check` dan log masa uji sudah dihapus (sisa 29 arsip DM, 98 log) (backup `storageppackups\sebelum-bersih-uji-20261207-142806.sqlite`).
 - [ ] **A7. Tentukan jadwal** di luar jam kerja (± 1–2 jam) dan umumkan ke pengguna: simpan pekerjaan dan logout sebelum jam itu.
+- [ ] **A8. Siapkan paket data dari laptop** (sesudah D3 versi laptop beres, sedekat mungkin ke hari-H, jangan input data di laptop sesudahnya): Pengaturan Sistem → Unduh .SQLite (atau `VACUUM INTO`) → `database.sqlite`, plus folder laptop `storagepp\public\`, `storagepp\private\`, `storagepp\legacy-public\`. Salin ke flashdisk/folder A4 di server.
 
 ## B. Hari-H: hentikan L7 dan backup
 
 - [ ] **B1.** Pastikan tidak ada pengguna aktif (umumkan ulang 15 menit sebelumnya).
 - [ ] **B2.** `STOP-DMS-INDRACO.bat` di **folder L7**. Buka `http://192.168.2.180:8000` dari PC lain → tidak menjawab.
 - [ ] **B3.** `STOP-DMS-INDRACO.bat` di **folder L13** juga (bila masih jalan dari uji).
-- [ ] **B4. Backup L7** ke folder A4 (salin, jangan pindah):
+- [ ] **B4. Backup L7** ke folder A4 (salin, jangan pindah; hanya untuk rollback F, tidak dipindah ke L13):
   - `indraco-arsip-laravel-7\database\database.sqlite` + `-wal` / `-shm` bila ada
   - `indraco-arsip-laravel-7\storage\app\` (seluruhnya)
   - `indraco-arsip-laravel-7\public\storage\` (seluruhnya)
@@ -47,24 +46,20 @@ set PHP=evironment\php-8.4.28-nts-Win32-vs17-x64\php.exe
 
 ## C. Pindahkan data ke L13
 
-- [ ] **C1.** Ganti database uji L13: hapus `indraco-arsip-laravel-13\database\database.sqlite` (+ `-wal`/`-shm`), lalu salin `database.sqlite` dari backup ke situ.
-- [ ] **C2.** Salin file upload dari backup `storage\app\public\*` → `indraco-arsip-laravel-13\storage\app\public\` (folder: `archive_scans`, `archive_scan_inputs`, `archive_files`, `archive_approvals`, `archive_extensions`, `borrowing_approvals`, `destruction_approvals`, `bap_certificates`).
-- [ ] **C3. (B11)** Salin backup `public\storage\*` → `indraco-arsip-laravel-13\storage\app\legacy-public\` (dibaca otomatis oleh aplikasi). **Jangan** ke `public\storage\` L13.
+- [ ] **C1.** Ganti database uji L13 server: hapus `indraco-arsip-laravel-13\database\database.sqlite` (+ `-wal`/`-shm`), lalu salin `database.sqlite` dari paket A8 ke situ.
+- [ ] **C2.** Salin `storagepp\public\`, `storagepp\private\` dan `storagepp\legacy-public\` dari paket A8 → folder yang sama di `indraco-arsip-laravel-13\storagepp\` server (timpa).
+- [ ] **C3.** (Dilewati: file `public\storage` L7 tidak dibawa.)
 - [ ] **C4. APP_KEY baru:** `%PHP% artisan key:generate --force` (semua pengguna cukup login ulang; tidak ada data terenkripsi yang terpengaruh). Jangan pakai `APP_KEY` L7.
 
 ## D. Cek data, migrasi, bersihkan data uji
 
 - [ ] **D1.** `%PHP% artisan config:clear` lalu `%PHP% artisan dms:cutover-check` → bagian **WAJIB BERES** harus `0` semua (exit tanpa pesan merah). Bila ada email ganda: **berhenti**, putuskan akun mana yang dipakai (jangan dihapus asal), rapikan, ulangi D1.
-- [ ] **D2.** `%PHP% artisan migrate --force` → 3 migrasi: baseline (dilewati otomatis, tabel L7 sudah ada), UNIQUE email + kunci pengaturan (R4), kolom ukuran font.
+- [ ] **D2.** `%PHP% artisan migrate --force` → biasanya "Nothing to migrate" (DB laptop sudah termigrasi); jalankan tetap untuk memastikan.
 - [ ] **D3.** Jalankan START (bagian E1), login **Admin**, lalu bereskan sesuai keputusan A6 **lewat aplikasi** (bukan edit database):
 
-  | Data | Keputusan pemilik | Cara |
+  | Data (DB laptop, cek 2026-12-07) | Keputusan pemilik | Cara |
   |---|---|---|
-  | Box uji `BOX-TEST-*` (#35, #36, #39) | hapus (ASK 11) | #35, #39 masih menunggu verifikasi → tolak/hapus; #36 di gudang → keluarkan/musnahkan sesuai alur, atau hapus oleh admin |
-  | Dept `TEST_DEPT` + arsipnya | hapus (R9) | hapus arsipnya dulu, lalu dept di Master Departemen |
-  | User `pic_test_scope_check` | hapus (R9) | Master User |
-  | #25 `test-GA` (draft), #42 `box testing 01` (di gudang) | **tanya pemilik** (mungkin arsip asli) | — |
-  | Arsip #96: 2 slot (8101 `A1` utama, 16001 `GUDANG R11`) (W1/R11) | **tanya pemilik** (saran: kosongkan slot 16001) | Denah gudang / Lokasi rak |
+  | Dept `TEST_DEPT` | hapus (R9) | Master Departemen (hapus arsipnya dulu bila ada) |
 
 - [ ] **D4.** `%PHP% artisan dms:cutover-check` lagi → bagian keputusan sesuai yang diputuskan (sisa hanya yang sengaja dipertahankan).
 
@@ -76,7 +71,7 @@ set PHP=evironment\php-8.4.28-nts-Win32-vs17-x64\php.exe
 - [ ] **E4.** Buka 3 arsip lama: pratinjau + unduh scan, form persetujuan penarikan, sertifikat BAP → tampil, bukan 404.
 - [ ] **E5.** `http://192.168.2.180:8000/storage/archive_scans/` → **404** (file tidak terbuka tanpa login).
 - [ ] **E6.** Exe `DMS-Indraco-Client.exe` dari 1 PC klien → tersambung, login, pindah menu (garis progres muncul).
-- [ ] **E7.** Satu transaksi nyata kecil (mis. 1 pengajuan box asli oleh PIC → verifikasi gudang) → nomor box lanjut dari nomor terakhir L7, notifikasi muncul di akun gudang.
+- [ ] **E7.** Satu transaksi nyata kecil (mis. 1 pengajuan box asli oleh PIC → verifikasi gudang) → nomor box lanjut dari nomor terakhir DB laptop, notifikasi muncul di akun gudang.
 - [ ] **E8.** Umumkan ke pengguna: aplikasi sudah bisa dipakai, login ulang (sesi lama tidak berlaku).
 
 ## F. Rollback (bila ada masalah kritis di E)

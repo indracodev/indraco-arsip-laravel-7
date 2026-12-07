@@ -26,7 +26,7 @@
                     $duration = '+'.\App\Services\RetentionCalculator::durationLabel($ext->additional_months);
                     $file = $fileIndex(\App\Services\RetentionList::file('Form Perpanjangan - '.($archive->box_number ?: $archive->title), 'extension', $ext->id, 'scan_extension_form', $ext->scan_extension_form));
                 @endphp
-                <tr class="table__row--{{ $tone }}" data-search="{{ mb_strtolower($archive->box_number.' '.$archive->title.' '.($ext->proposedBy->name ?? '').' '.$ext->extension_reason) }}">
+                <tr class="table__row--{{ $tone }}" data-search="{{ mb_strtolower($archive->box_number.' '.$archive->title.' '.($ext->proposed_by_name ?? $ext->proposedBy->name ?? '').' '.$ext->extension_reason) }}">
                     <td data-label="NO. BOX ARSIP" class="table__nowrap mono">{{ $archive->box_number ?: $ext->archive_id }}</td>
                     <td data-label="JUDUL BERKAS & DEPT" class="table__wide">
                         <a class="table__title" href="{{ route('archives.show', ['archive' => $archive, 'from' => 'destructions']) }}">{{ $archive->title }}</a>
@@ -36,7 +36,7 @@
                     <td data-label="TAMBAHAN RETENSI"><span class="badge badge--outline">{{ $duration }}</span></td>
                     <td data-label="EXPIRY BARU" class="table__nowrap"><strong>{{ $ext->new_expiry_date?->format('M Y') ?? '-' }}</strong></td>
                     <td data-label="ALASAN PERPANJANGAN" title="{{ $ext->extension_reason }}">{{ \Illuminate\Support\Str::limit($ext->extension_reason ?: '-', 80) }}</td>
-                    <td data-label="PEMOHON">{{ $ext->proposedBy->name ?? 'PIC Dept' }}</td>
+                    <td data-label="PEMOHON">{{ $ext->proposed_by_name ?? $ext->proposedBy->name ?? 'PIC Dept' }}</td>
                     <td data-label="STATUS">
                         <span class="badge badge--{{ $tone }}">{{ $label }}</span>
                         @if ($ext->rejection_note)<p class="table__note"><strong>Alasan:</strong> {{ $ext->rejection_note }}</p>@endif

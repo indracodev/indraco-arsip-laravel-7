@@ -39,7 +39,7 @@
         @endif
     </td>
     <td data-label="PEMOHON PENARIKAN">
-        <strong>{{ $log->borrower->name ?? 'User' }}</strong>
+        <strong>{{ $log->borrower_name ?? $log->borrower->name ?? 'User' }}</strong>
         <div class="table__meta">{{ $log->snapshot_department ?: ($archive->department->code ?? 'DEPT') }}</div>
     </td>
     <td data-label="TGL PENARIKAN" class="table__nowrap">
