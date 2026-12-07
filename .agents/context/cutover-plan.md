@@ -59,7 +59,7 @@ set PHP=evironment\php-8.4.28-nts-Win32-vs17-x64\php.exe
 
   | Data (DB laptop, cek 2026-12-07) | Keputusan pemilik | Cara |
   |---|---|---|
-  | Dept `TEST_DEPT` | hapus (R9) | Master Departemen (hapus arsipnya dulu bila ada) |
+  | Dept `TEST_DEPT` | hapus (R9) | **selesai 2026-12-07** di DB laptop (backup `sebelum-hapus-test-dept-20261207-155146.sqlite`) |
 
 - [ ] **D4.** `%PHP% artisan dms:cutover-check` lagi → bagian keputusan sesuai yang diputuskan (sisa hanya yang sengaja dipertahankan).
 
