@@ -35,8 +35,8 @@
                 if (!config.autosave) { return; }
                 /* New form only (Laravel 7 create): leaving or reloading with unsent input asks first (app.js beforeunload). */
                 window.dmsUnsaved = function () { return !submitting && self.hasContent(); };
-                var draft = store('get');
-                if (draft && Number(draft.userId) === Number(config.userId) && Array.isArray(draft.boxes) && draft.boxes.length) {
+                var draft = config.restoreDraft ? store('get') : null;
+                if (draft &&Number(draft.userId) === Number(config.userId) && Array.isArray(draft.boxes) && draft.boxes.length) {
                     this.boxes = draft.boxes.map(function (b) { return self.newBox(b, b.items || []); });
                     this.tglPenyerahan = draft.tglPenyerahan || this.tglPenyerahan;
                     /* Laravel 7 restored the unit too: department (admin), header sub department, active box. */
@@ -48,6 +48,9 @@
                     this.restored = draft.savedAt;
                 }
                 ['boxes', 'tglPenyerahan', 'deptId', 'subDeptId', 'activeBox'].forEach(function (key) { self.$watch(key, function () { self.queueAutosave(); }); });
+                /* Excel import (or a form sent back by the server) exists only for this one page view: save it
+                   now, so "Kembali" / a closed window right after loading loses nothing (Laravel 7 did too). */
+                if (!config.restoreDraft) { this.queueAutosave(); }
             },
             queueAutosave: function () {
                 var self = this;

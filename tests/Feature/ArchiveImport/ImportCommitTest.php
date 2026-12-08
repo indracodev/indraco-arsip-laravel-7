@@ -123,7 +123,9 @@ class ImportCommitTest extends TestCase
 
         $this->actingAs($this->picHcs)->get('/archives/create?from=excel_import')->assertOk()
             ->assertSee('Data Pengajuan Berhasil Dimuat dari File Excel!')->assertSee('2 Box (3 Berkas)')
-            ->assertSee('Box Payroll')->assertSee('No 51-60')->assertSee('"periode_bulan":"24"', false);
+            ->assertSee('Box Payroll')->assertSee('No 51-60')->assertSee('"periode_bulan":"24"', false)
+            // One-time import data is autosaved at once (Kembali right after loading keeps it), never replaced by an old draft.
+            ->assertSee('"autosave":true,"restoreDraft":false', false);
         $this->assertSame(0, DB::table('archives')->count());
 
         $rows = $this->sampleRows();

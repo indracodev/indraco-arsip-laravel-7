@@ -22,7 +22,9 @@
         'userId' => $user->id,
         'archiveId' => $archive?->id,
         'hasExistingScan' => filled($archive?->scan_input_form),
-        'autosave' => ! $isEdit && old('boxes') === null && ! request()->boolean('re_store'),
+        'autosave' => ! $isEdit && ! request()->boolean('re_store'),
+        /* Excel import / a form sent back by the server fills the form itself: keep that, autosave it at once. */
+        'restoreDraft' => old('boxes') === null,
         'similarityUrl' => route('api.archives.check_similarity'),
     ];
 @endphp
