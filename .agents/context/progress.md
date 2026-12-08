@@ -20,5 +20,6 @@
 - Cek versi WebView2 dan versi browser (Chrome/Edge/Firefox) yang dipakai di PC klien sebelum Fase 3.
 
 ## Langkah berikutnya
-0. Uji beban baca + tulis di PC server asli (jam pemeliharaan) sesuai [runbook-uji-beban-server.md](runbook-uji-beban-server.md): SNAPSHOT → k6 dari laptop → VERIFIKASI → STOP → RESTORE → L7 start lagi. Alat siap 2026-11-26 (`dms:snapshot`, `dms:restore-snapshot`, `dms:loadtest-verify`, `tests/k6/write_flow.js`, `UJI-BEBAN-*.bat`); hasil laptop di `performance-baseline.md`.
+- 2026-12-07: uji E2E menyeluruh fitur L7 di L13 selesai (53 langkah, temuan E1–E4 di findings.md, 333 tes lulus). Server: L13 sudah dipakai tapi DB-nya masih DB uji (LOADTEST); tunggu hasil cek read-only pemilik sebelum ganti DB server dengan paket laptop (JANGAN restore). Isi nama petugas gudang di Master → User DB laptop sebelum dipaketkan.
+0. Uji beban di server sudah dijalankan 2026-11-26; L13 sekarang dipakai di server, jadi **jangan RESTORE** snapshot uji beban (menghapus data yang diinput sesudahnya). Sisa: ganti DB server dengan paket laptop (cutover-plan A8/C1–C2) setelah cek read-only.
 1. Eksekusi cutover sesuai [cutover-plan.md](cutover-plan.md) saat pemilik siap memindahkan server dari L7 ke L13.

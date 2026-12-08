@@ -19,7 +19,7 @@ use stdClass;
 final class NotificationFeed
 {
     /** Laravel 7 borrowing status texts in the toast. */
-    private const BORROWING_STATUS = ['requested' => 'Menunggu Approval', 'approved' => 'Disetujui / Siap Ambil', 'dispatched' => 'Sudah Ditarik'];
+    private const BORROWING_STATUS = ['requested' => 'Menunggu Approval', 'approved' => 'Disetujui / Siap Ambil', 'dispatched' => 'Sudah Ditarik', 'returned' => 'Dikembalikan', 'rejected' => 'Ditolak'];
 
     /**
      * @return array{latest_seq: int, changed: bool, notifications: list<array<string, mixed>>, badges?: array<string, int>}

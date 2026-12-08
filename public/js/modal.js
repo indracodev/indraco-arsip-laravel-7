@@ -16,6 +16,9 @@
         if (lazy) { lazy.replaceWith(lazy.content.cloneNode(true)); }
         modal.hidden = false;
         stack.push({ modal: modal, opener: opener || document.activeElement });
+        /* A modal opened from inside another (the confirm of a quick-action modal) must sit on top
+           even when it comes earlier in the DOM: same --z-modal would hide it behind the first. */
+        modal.style.zIndex = stack.length > 1 ? String(40 + stack.length) : '';
         document.body.classList.add('modal-open');
         /* First VISIBLE target: a hidden button (e.g. the alert's cancel) cannot take focus, and
            querySelector on a selector list returns the first match in document order. */

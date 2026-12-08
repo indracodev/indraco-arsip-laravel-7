@@ -32,7 +32,8 @@
                     self.errors = []; self.warnings = [];
                     var form = new FormData();
                     form.append('file', self.file);
-                    window.masterFetch(self.$el.getAttribute(commit ? 'data-commit-url' : 'data-preview-url'), 'POST', form).then(function (res) {
+                    /* $root, not $el: called from the button's @click, where $el is the button. */
+                    window.masterFetch(self.$root.getAttribute(commit ? 'data-commit-url' : 'data-preview-url'), 'POST', form).then(function (res) {
                         var json = res.data || {};
                         var errs = Array.isArray(json.errors) ? json.errors : Object.values(json.errors || {}).flat();
                         self.errors = errs.length ? errs : (res.ok ? [] : [json.message || 'Gagal memproses file.']);
