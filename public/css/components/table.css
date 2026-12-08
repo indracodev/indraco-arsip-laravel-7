@@ -11,10 +11,15 @@
 .table__actions > * + * { margin-left: var(--space-1); }
 /* A row action wrapped in its own <form> (Hapus) stays on the same line as the links. */
 .table__actions form { display: inline-block; }
-.table__row--warning { box-shadow: inset 3px 0 0 var(--color-warning); }
-.table__row--danger { box-shadow: inset 3px 0 0 var(--color-danger); }
-.table__row--info { box-shadow: inset 3px 0 0 var(--color-info); }
-.table__row--success { box-shadow: inset 3px 0 0 var(--color-success); }
+/* Row tinted by its status (owner 2026-12-08): thick left stripe + light background; hover a step darker. */
+.table__row--warning { box-shadow: inset 4px 0 0 var(--color-warning); background: var(--color-warning-row); }
+.table__row--danger { box-shadow: inset 4px 0 0 var(--color-danger); background: var(--color-danger-row); }
+.table__row--info { box-shadow: inset 4px 0 0 var(--color-info); background: var(--color-info-row); }
+.table__row--success { box-shadow: inset 4px 0 0 var(--color-success); background: var(--color-success-row); }
+.table tbody tr.table__row--warning:hover { background: var(--color-warning-soft); }
+.table tbody tr.table__row--danger:hover { background: var(--color-danger-soft); }
+.table tbody tr.table__row--info:hover { background: var(--color-info-soft); }
+.table tbody tr.table__row--success:hover { background: var(--color-success-soft); }
 .table__title { font-weight: var(--weight-bold); color: var(--color-text); }
 .table__meta { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: 2px; font-size: var(--text-xs); color: var(--color-text-muted); }
 .table__note { margin-top: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--color-danger-soft); color: var(--color-danger); font-size: var(--text-xs); }

@@ -30,7 +30,7 @@
 
     <x-page-header title="Formulir Permintaan Penarikan Berkas Arsip [Form 2]" subtitle="Pengajuan Penarikan Dokumen Arsip Tersimpan • Dukungan Multi-Box Penarikan • Wajib Dokumen Persetujuan (Approval)">
         <x-slot:actions>
-            <span class="badge badge--outline" x-text="selected.length + ' Box Dipilih'">0 Box Dipilih</span>
+            <span class="badge badge--info badge--lg" x-text="selected.length + ' Box Dipilih'">0 Box Dipilih</span>
             <x-button @click="printForm()" title="Buka Pratinjau & Cetak Form Pengajuan Dokumen Penarikan (Standar PDF/A4)"><x-icon name="printer" />Form Penarikan</x-button>
             <x-link-button :href="$backUrl" data-shortcut="Escape" title="Kembali (Esc)">Kembali (Esc)</x-link-button>
         </x-slot:actions>

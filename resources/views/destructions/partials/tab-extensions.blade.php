@@ -33,7 +33,7 @@
                         <div class="table__meta">Dept: {{ $archive->department->code ?? '-' }}</div>
                     </td>
                     <td data-label="WAKTU PENGAJUAN" class="table__nowrap">{{ $ext->created_at?->format('d M Y H:i') ?? '-' }}</td>
-                    <td data-label="TAMBAHAN RETENSI"><span class="badge badge--outline">{{ $duration }}</span></td>
+                    <td data-label="TAMBAHAN RETENSI"><span class="badge badge--warning">{{ $duration }}</span></td>
                     <td data-label="EXPIRY BARU" class="table__nowrap"><strong>{{ $ext->new_expiry_date?->format('M Y') ?? '-' }}</strong></td>
                     <td data-label="ALASAN PERPANJANGAN" title="{{ $ext->extension_reason }}">{{ \Illuminate\Support\Str::limit($ext->extension_reason ?: '-', 80) }}</td>
                     <td data-label="PEMOHON">{{ $ext->proposed_by_name ?? $ext->proposedBy->name ?? 'PIC Dept' }}</td>
@@ -64,7 +64,7 @@
                     <td data-label="NO. BOX ARSIP" class="table__nowrap mono">{{ $old['box'] }}</td>
                     <td data-label="JUDUL BERKAS & DEPT" class="table__wide"><span class="table__title">{{ $old['title'] }}</span><div class="table__meta">Dept: {{ $old['dept'] }}</div></td>
                     <td data-label="WAKTU PENGAJUAN" class="table__nowrap">{{ $old['date'] }}</td>
-                    <td data-label="TAMBAHAN RETENSI"><span class="badge badge--outline">{{ $old['months'] > 0 ? '+'.\App\Services\RetentionCalculator::durationLabel($old['months']) : '-' }}</span></td>
+                    <td data-label="TAMBAHAN RETENSI"><span class="badge badge--warning">{{ $old['months'] > 0 ? '+'.\App\Services\RetentionCalculator::durationLabel($old['months']) : '-' }}</span></td>
                     <td data-label="EXPIRY BARU"><strong>{{ $old['expiry'] }}</strong></td>
                     <td data-label="ALASAN PERPANJANGAN">{{ \Illuminate\Support\Str::limit($old['reason'], 80) }}</td>
                     <td data-label="PEMOHON">{{ $old['user'] }}</td>

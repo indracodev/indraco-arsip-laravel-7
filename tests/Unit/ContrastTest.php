@@ -27,6 +27,13 @@ class ContrastTest extends TestCase
         ['nav-text', 'nav-bg', 4.5], ['nav-text', 'nav-hover', 4.5], ['nav-text', 'nav-active', 4.5], ['nav-text-muted', 'nav-bg', 4.5],
         ['success', 'success-soft', 4.5], ['warning', 'warning-soft', 4.5], ['danger', 'danger-soft', 4.5], ['info', 'info-soft', 4.5],
         ['success', 'surface', 4.5], ['warning', 'surface', 4.5], ['danger', 'surface', 4.5], ['info', 'surface', 4.5],
+        // Action colours: solid status buttons, outlined ones on their hover tint, rows tinted by status.
+        ['on-accent', 'success', 4.5], ['on-accent', 'success-hover', 4.5], ['on-accent', 'warning', 4.5], ['on-accent', 'warning-hover', 4.5],
+        ['on-accent', 'info', 4.5], ['on-accent', 'info-hover', 4.5],
+        ['text', 'success-row', 4.5], ['text', 'warning-row', 4.5], ['text', 'danger-row', 4.5], ['text', 'info-row', 4.5],
+        ['text-muted', 'success-row', 4.5], ['text-muted', 'warning-row', 4.5], ['text-muted', 'danger-row', 4.5], ['text-muted', 'info-row', 4.5],
+        ['text-muted', 'success-soft', 4.5], ['text-muted', 'warning-soft', 4.5], ['text-muted', 'danger-soft', 4.5], ['text-muted', 'info-soft', 4.5],
+        ['success', 'success-row', 4.5], ['warning', 'warning-row', 4.5], ['danger', 'danger-row', 4.5], ['info', 'info-row', 4.5],
         ['border-strong', 'surface', 3.0], ['border-strong', 'surface-alt', 3.0],
         ['focus', 'surface', 3.0], ['focus', 'bg', 3.0], ['focus', 'nav-bg', 3.0],
         ['brand', 'nav-bg', 3.0], ['brand', 'nav-active', 3.0], ['brand', 'surface', 3.0],

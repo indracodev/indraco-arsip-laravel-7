@@ -53,7 +53,7 @@
             <x-select name="document_type" placeholder="-- Semua Tipe Dokumen --" :options="array_combine($documentTypes, $documentTypes)" :selected="request('document_type')" data-by-sub="{{ json_encode($documentTypesBySub) }}" />
         </x-field>
         <x-field label="STATUS WORKFLOW" for="status">
-            <x-select name="status" placeholder="-- Semua Status Workflow --" :options="\App\Support\StatusLabel::FILTER_OPTIONS" :selected="in_array(request('status'), ['borrowed', 'taken'], true) ? 'out' : request('status')" />
+            <x-select name="status" placeholder="-- Semua Status Workflow --" :options="\App\Support\StatusLabel::FILTER_OPTIONS" :tones="array_map(fn ($s) => $s['tone'], \App\Support\StatusLabel::ARCHIVE) + ['out' => 'info']" :selected="in_array(request('status'), ['borrowed', 'taken'], true) ? 'out' : request('status')" />
         </x-field>
         <x-field label="EXPIRY MASA SIMPAN" for="expiry_filter">
             <x-select name="expiry_filter" placeholder="-- Semua Expiry --" :options="['expiring_soon' => 'Mendekati Expiry (≤ 90 Hari)', 'expired' => 'Sudah Kadaluarsa']" :selected="request('expiry_filter')" />

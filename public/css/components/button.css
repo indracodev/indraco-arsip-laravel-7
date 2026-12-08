@@ -26,7 +26,7 @@
 .btn--danger:hover { background: var(--color-danger-hover); border-color: var(--color-danger-hover); }
 .btn--ghost { border-color: transparent; background: transparent; }
 /* Text actions are always bordered buttons; a destructive one keeps the border in red (.tone--danger). */
-.btn.tone--danger { border-color: var(--color-danger); }
+.btn.tone--danger { border-color: var(--color-danger); color: var(--color-danger); }
 /* Disabled / loading: dimmed, no hover change (the state must not look clickable). */
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 .btn--primary:disabled:hover, .btn--primary[aria-disabled="true"]:hover { background: var(--color-accent); border-color: var(--color-accent); }
@@ -48,3 +48,32 @@
 }
 @keyframes btn-spin { to { transform: rotate(360deg); } }
 .modal__footer .btn, .card__footer .btn, .page-header__actions .btn { white-space: normal; }
+
+/* Action colours (owner 2026-12-08), set by public/js/action-tone.js from the label (or data-tone):
+   green = save / edit / approve / add, red = delete / reject, blue = view / print / download,
+   yellow = renew / reset / return. Outlined buttons get a coloured border + text; primary
+   buttons become solid in that colour. Icon-only and ghost buttons stay neutral. */
+.btn.tone--success { border-color: var(--color-success); color: var(--color-success); }
+.btn.tone--warning { border-color: var(--color-warning); color: var(--color-warning); }
+.btn.tone--info { border-color: var(--color-info); color: var(--color-info); }
+.btn.tone--success:hover { background: var(--color-success-soft); }
+.btn.tone--warning:hover { background: var(--color-warning-soft); }
+.btn.tone--info:hover { background: var(--color-info-soft); }
+.btn.tone--danger:hover { background: var(--color-danger-soft); }
+.btn--primary.tone--success { background: var(--color-success); border-color: var(--color-success); color: var(--color-on-accent); }
+.btn--primary.tone--success:hover { background: var(--color-success-hover); border-color: var(--color-success-hover); }
+.btn--primary.tone--warning { background: var(--color-warning); border-color: var(--color-warning); color: var(--color-on-accent); }
+.btn--primary.tone--warning:hover { background: var(--color-warning-hover); border-color: var(--color-warning-hover); }
+.btn--primary.tone--info { background: var(--color-info); border-color: var(--color-info); color: var(--color-on-accent); }
+.btn--primary.tone--info:hover { background: var(--color-info-hover); border-color: var(--color-info-hover); }
+.btn--primary.tone--danger { background: var(--color-danger); border-color: var(--color-danger); color: var(--color-on-accent); }
+.btn--primary.tone--danger:hover { background: var(--color-danger-hover); border-color: var(--color-danger-hover); }
+.btn--danger.tone--danger { color: var(--color-on-accent); }
+.btn.tone--success:disabled:hover, .btn.tone--warning:disabled:hover, .btn.tone--info:disabled:hover, .btn.tone--danger:disabled:hover { background: var(--color-surface); }
+.btn--primary.tone--success:disabled:hover { background: var(--color-success); }
+.btn--primary.tone--warning:disabled:hover { background: var(--color-warning); }
+.btn--primary.tone--info:disabled:hover { background: var(--color-info); }
+.btn--primary.tone--danger:disabled:hover, .btn--danger.tone--danger:disabled:hover { background: var(--color-danger); }
+/* Menu items (context menus) carry the same colour as text only. */
+[role="menuitem"].tone--success { color: var(--color-success); }
+[role="menuitem"].tone--info { color: var(--color-info); }

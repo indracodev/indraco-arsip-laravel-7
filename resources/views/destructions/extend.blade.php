@@ -27,7 +27,7 @@
 
     <x-page-header title="Formulir Pengajuan Perpanjangan Masa Simpan Box Arsip [Form Expiry]" subtitle="Perpanjangan Masa Retensi Berkas • Dukungan Multi-Box Perpanjangan • Pratinjau & Cetak Form">
         <x-slot:actions>
-            <span class="badge badge--outline" x-text="selected.length + ' Box Dipilih'">0 Box Dipilih</span>
+            <span class="badge badge--info badge--lg" x-text="selected.length + ' Box Dipilih'">0 Box Dipilih</span>
             <x-button @click="printForm()" title="Buka Pratinjau & Cetak Form Pengajuan Dokumen Perpanjangan (Standar PDF/A4)"><x-icon name="printer" />Form Perpanjangan</x-button>
             <x-link-button :href="$backUrl" data-shortcut="Escape" title="Kembali ke Expiry (Esc)">Kembali ke Expiry (Esc)</x-link-button>
         </x-slot:actions>
@@ -60,7 +60,7 @@
             <div class="notice" x-show="selected.length > 0 && months" x-cloak>
                 <div class="notice__body text-sm">Estimasi Periode Akhir Baru: <strong x-text="newEnd(selected[0])"></strong>
                     <span x-show="selected.length > 1" x-text="'(untuk ' + selected.length + ' box terpilih)'"></span></div>
-                <span class="badge badge--outline" x-text="'+' + months + ' Bulan'"></span>
+                <span class="badge badge--warning" x-text="'+' + months + ' Bulan'"></span>
             </div>
             <x-field label="ALASAN PERPANJANGAN MASA SIMPAN DOKUMEN" for="extension_reason" required error="extension_reason">
                 <x-textarea name="extension_reason" rows="3" required maxlength="1000" :value="old('extension_reason')" x-ref="reason"

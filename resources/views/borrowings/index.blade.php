@@ -42,7 +42,7 @@
         </x-field>
         <x-field label="STATUS WORKFLOW" for="status">
             <x-select name="status" placeholder="-- Semua Status --" :selected="request('status')"
-                :options="array_replace(array_map(fn ($s) => $s[0], $statuses), ['returned' => 'Dikembalikan ke Gudang'])" />
+                :tones="array_map(fn ($s) => $s[2], \App\Services\BorrowingList::STATUSES)" :options="array_replace(array_map(fn ($s) => $s[0], $statuses), ['returned' => 'Dikembalikan ke Gudang'])" />
         </x-field>
     </x-filter-bar>
 

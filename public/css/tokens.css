@@ -44,6 +44,14 @@
     --color-danger-soft: #fbe9e7;
     --color-info: #1d4ed8;
     --color-info-soft: #e5ecfc;
+    /* Action colours (owner 2026-12-08): solid button hover (on-accent text) and table row tint per status. */
+    --color-success-hover: #11502a;
+    --color-warning-hover: #6e4800;
+    --color-info-hover: #1a3fb0;
+    --color-success-row: #f1f8f3;
+    --color-warning-row: #fdf7e8;
+    --color-danger-row: #fdf3f2;
+    --color-info-row: #f1f5fd;
 
     /* Paper (printed forms, archives/form-print): black on white in every theme, like Laravel 7 */
     --color-paper: #ffffff;
@@ -150,6 +158,13 @@
         --color-danger-soft: #3b1915;
         --color-info: #86aef5;
         --color-info-soft: #162847;
+        --color-success-hover: #6fd3a3;
+        --color-warning-hover: #eec46a;
+        --color-info-hover: #a6c4f8;
+        --color-success-row: #132219;
+        --color-warning-row: #241d0d;
+        --color-danger-row: #2a1513;
+        --color-info-row: #121d31;
 
         /* Same two glows, light slate 10% / orange 8%: the lightest point is checked (ContrastTest). */
         --ambient:

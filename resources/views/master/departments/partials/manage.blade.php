@@ -9,11 +9,11 @@
                 <span x-show="sub" class="badge badge--info" x-text="sub ? 'Sub: ' + sub.name : ''"></span>
                 <span>Masa Simpan Default: <strong x-text="defaultRetention() + ' Tahun'"></strong></span>
                 <span class="badge" x-text="pics.length + ' User PIC'"></span>
-                <span class="badge" x-text="masters.length + ' Master Berkas'"></span>
+                <span class="badge badge--info" x-text="masters.length + ' Master Berkas'"></span>
             </div>
             <div class="cluster" role="tablist">
                 <x-button role="tab" ::class="tab === 'pic' && 'btn--primary'" ::aria-selected="tab === 'pic'" @click="tab = 'pic'">1. User PIC Departemen <span class="badge" x-text="pics.length"></span></x-button>
-                <x-button role="tab" ::class="tab === 'master' && 'btn--primary'" ::aria-selected="tab === 'master'" @click="tab = 'master'">2. Master Berkas &amp; Dokumen Baku <span class="badge" x-text="masters.length"></span></x-button>
+                <x-button role="tab" ::class="tab === 'master' && 'btn--primary'" ::aria-selected="tab === 'master'" @click="tab = 'master'">2. Master Berkas &amp; Dokumen Baku <span class="badge badge--info" x-text="masters.length"></span></x-button>
             </div>
             <p x-show="loading" class="text-muted">Memuat Data Departemen...</p>
             <div x-show="tab === 'pic'">@include('master.departments.partials.manage-pic')</div>

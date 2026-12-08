@@ -45,7 +45,7 @@
             @if ($isEdit)
                 <x-badge-status :status="$archive->status" />
             @endif
-            <span class="badge badge--outline" x-text="boxes.length + ' Box • ' + totalItems() + ' Berkas'"></span>
+            <span class="badge badge--info badge--lg" x-text="boxes.length + ' Box • ' + totalItems() + ' Berkas'"></span>
             <span class="badge badge--success" x-show="restored" x-cloak title="Data formulir tersimpan otomatis di browser workstation">Draft Autosave: <span x-text="restored"></span></span>
             {{-- Laravel 7 modal: prints what is typed now (nothing saved), then sign, scan, upload in Bagian 3, submit.
                  The form posts into the print modal's frame (public/js/print-modal.js); the paper is built on the server. --}}

@@ -35,10 +35,11 @@
     color: var(--color-info);
 }
 
+/* Code / id chip (department code, temp box id): filled, no border, so it never looks like a button. */
 .badge--outline {
-    background: transparent;
-    border: 1px solid var(--color-border-strong);
-    color: var(--color-text);
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
 }
 
 .tone--warning {
@@ -48,6 +49,11 @@
 .tone--danger {
     color: var(--color-danger);
     font-weight: var(--weight-bold);
+}
+/* Key counter in a page header (N Box • N Berkas, N Box Dipilih): larger, so it reads as information. */
+.badge--lg {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-sm);
 }
 
 /* button.css */
@@ -79,7 +85,7 @@
 .btn--danger:hover { background: var(--color-danger-hover); border-color: var(--color-danger-hover); }
 .btn--ghost { border-color: transparent; background: transparent; }
 /* Text actions are always bordered buttons; a destructive one keeps the border in red (.tone--danger). */
-.btn.tone--danger { border-color: var(--color-danger); }
+.btn.tone--danger { border-color: var(--color-danger); color: var(--color-danger); }
 /* Disabled / loading: dimmed, no hover change (the state must not look clickable). */
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 .btn--primary:disabled:hover, .btn--primary[aria-disabled="true"]:hover { background: var(--color-accent); border-color: var(--color-accent); }
@@ -102,6 +108,35 @@
 @keyframes btn-spin { to { transform: rotate(360deg); } }
 .modal__footer .btn, .card__footer .btn, .page-header__actions .btn { white-space: normal; }
 
+/* Action colours (owner 2026-12-08), set by public/js/action-tone.js from the label (or data-tone):
+   green = save / edit / approve / add, red = delete / reject, blue = view / print / download,
+   yellow = renew / reset / return. Outlined buttons get a coloured border + text; primary
+   buttons become solid in that colour. Icon-only and ghost buttons stay neutral. */
+.btn.tone--success { border-color: var(--color-success); color: var(--color-success); }
+.btn.tone--warning { border-color: var(--color-warning); color: var(--color-warning); }
+.btn.tone--info { border-color: var(--color-info); color: var(--color-info); }
+.btn.tone--success:hover { background: var(--color-success-soft); }
+.btn.tone--warning:hover { background: var(--color-warning-soft); }
+.btn.tone--info:hover { background: var(--color-info-soft); }
+.btn.tone--danger:hover { background: var(--color-danger-soft); }
+.btn--primary.tone--success { background: var(--color-success); border-color: var(--color-success); color: var(--color-on-accent); }
+.btn--primary.tone--success:hover { background: var(--color-success-hover); border-color: var(--color-success-hover); }
+.btn--primary.tone--warning { background: var(--color-warning); border-color: var(--color-warning); color: var(--color-on-accent); }
+.btn--primary.tone--warning:hover { background: var(--color-warning-hover); border-color: var(--color-warning-hover); }
+.btn--primary.tone--info { background: var(--color-info); border-color: var(--color-info); color: var(--color-on-accent); }
+.btn--primary.tone--info:hover { background: var(--color-info-hover); border-color: var(--color-info-hover); }
+.btn--primary.tone--danger { background: var(--color-danger); border-color: var(--color-danger); color: var(--color-on-accent); }
+.btn--primary.tone--danger:hover { background: var(--color-danger-hover); border-color: var(--color-danger-hover); }
+.btn--danger.tone--danger { color: var(--color-on-accent); }
+.btn.tone--success:disabled:hover, .btn.tone--warning:disabled:hover, .btn.tone--info:disabled:hover, .btn.tone--danger:disabled:hover { background: var(--color-surface); }
+.btn--primary.tone--success:disabled:hover { background: var(--color-success); }
+.btn--primary.tone--warning:disabled:hover { background: var(--color-warning); }
+.btn--primary.tone--info:disabled:hover { background: var(--color-info); }
+.btn--primary.tone--danger:disabled:hover, .btn--danger.tone--danger:disabled:hover { background: var(--color-danger); }
+/* Menu items (context menus) carry the same colour as text only. */
+[role="menuitem"].tone--success { color: var(--color-success); }
+[role="menuitem"].tone--info { color: var(--color-info); }
+
 /* card.css */
 /* <x-card> */
 .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
@@ -114,7 +149,7 @@
 /* checkbox.css */
 /* <x-checkbox> */
 .checkbox { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; }
-.checkbox input { width: 1.1429rem; height: 1.1429rem; margin: 0; accent-color: var(--color-accent); }
+.checkbox input { width: 1.1429rem; height: 1.1429rem; margin: 0; accent-color: var(--color-success); }
 
 /* detail.css */
 /* Archive detail page (archives/show): two-column desktop grid, data grid, files, timeline, file viewer. */
@@ -386,6 +421,15 @@ select.control {
     background-repeat: no-repeat;
     background-position: right var(--space-3) center;
 }
+/* Status filter: each option in its status colour, the box takes the chosen one (public/js/action-tone.js). */
+select.control option[data-tone="success"] { color: var(--color-success); }
+select.control option[data-tone="warning"] { color: var(--color-warning); }
+select.control option[data-tone="danger"] { color: var(--color-danger); }
+select.control option[data-tone="info"] { color: var(--color-info); }
+select.control.tone--success { border-color: var(--color-success); color: var(--color-success); font-weight: var(--weight-bold); }
+select.control.tone--warning { border-color: var(--color-warning); color: var(--color-warning); font-weight: var(--weight-bold); }
+select.control.tone--danger { border-color: var(--color-danger); color: var(--color-danger); }
+select.control.tone--info { border-color: var(--color-info); color: var(--color-info); font-weight: var(--weight-bold); }
 
 /* stat.css */
 /* Stat tiles, capacity meter and small helpers of the SISTEM pages (dashboard, log history,
@@ -439,10 +483,15 @@ select.control {
 .table__actions > * + * { margin-left: var(--space-1); }
 /* A row action wrapped in its own <form> (Hapus) stays on the same line as the links. */
 .table__actions form { display: inline-block; }
-.table__row--warning { box-shadow: inset 3px 0 0 var(--color-warning); }
-.table__row--danger { box-shadow: inset 3px 0 0 var(--color-danger); }
-.table__row--info { box-shadow: inset 3px 0 0 var(--color-info); }
-.table__row--success { box-shadow: inset 3px 0 0 var(--color-success); }
+/* Row tinted by its status (owner 2026-12-08): thick left stripe + light background; hover a step darker. */
+.table__row--warning { box-shadow: inset 4px 0 0 var(--color-warning); background: var(--color-warning-row); }
+.table__row--danger { box-shadow: inset 4px 0 0 var(--color-danger); background: var(--color-danger-row); }
+.table__row--info { box-shadow: inset 4px 0 0 var(--color-info); background: var(--color-info-row); }
+.table__row--success { box-shadow: inset 4px 0 0 var(--color-success); background: var(--color-success-row); }
+.table tbody tr.table__row--warning:hover { background: var(--color-warning-soft); }
+.table tbody tr.table__row--danger:hover { background: var(--color-danger-soft); }
+.table tbody tr.table__row--info:hover { background: var(--color-info-soft); }
+.table tbody tr.table__row--success:hover { background: var(--color-success-soft); }
 .table__title { font-weight: var(--weight-bold); color: var(--color-text); }
 .table__meta { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: 2px; font-size: var(--text-xs); color: var(--color-text-muted); }
 .table__note { margin-top: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--color-danger-soft); color: var(--color-danger); font-size: var(--text-xs); }

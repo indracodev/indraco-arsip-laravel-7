@@ -35,7 +35,7 @@
     <x-page-header :title="$isPic ? 'Formulir Pengajuan Usulan Pemusnahan Box Arsip' : 'Formulir Pengesahan / Pemusnahan Dokumen Arsip (BAP)'"
         :subtitle="$isPic ? 'Usulan Pemusnahan dari Departemen • Dukungan Multi-Box Pemusnahan • Pratinjau & Cetak Form' : 'Pemusnahan Berkas Fisik • Berita Acara Pelaksanaan & Approval Pengesahan'">
         <x-slot:actions>
-            <span class="badge badge--outline" x-text="selected.length + ' Box Dipilih'">0 Box Dipilih</span>
+            <span class="badge badge--info badge--lg" x-text="selected.length + ' Box Dipilih'">0 Box Dipilih</span>
             <x-button @click="printForm()" title="Buka Pratinjau & Cetak Form Pengajuan Dokumen Pemusnahan (Standar PDF/A4)"><x-icon name="printer" />Form Pemusnahan</x-button>
             <x-link-button :href="$backUrl" data-shortcut="Escape" title="Kembali ke Pemusnahan (Esc)">Kembali ke Pemusnahan (Esc)</x-link-button>
         </x-slot:actions>

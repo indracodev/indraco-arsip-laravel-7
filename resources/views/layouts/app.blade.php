@@ -27,6 +27,7 @@
    <script src="{{ \App\Support\Asset::url('js/sound.js') }}" defer></script>
    @include('layouts.partials.head-assets')
    <script src="{{ \App\Support\Asset::url('js/lan.js') }}" defer></script>
+   <script src="{{ \App\Support\Asset::url('js/action-tone.js') }}" defer></script>
    <script src="{{ \App\Support\Asset::url('js/pages/notifications.js') }}" defer></script>
 </head>
 
