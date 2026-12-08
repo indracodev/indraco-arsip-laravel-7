@@ -34,6 +34,9 @@
 @push('scripts')
     <script src="{{ \App\Support\Asset::url('js/pages/archive-form-submit.js') }}" defer></script>
     <script src="{{ \App\Support\Asset::url('js/pages/archive-form.js') }}" defer></script>
+    @unless ($isEdit)
+        <script src="{{ \App\Support\Asset::url('js/pages/archive-import.js') }}" defer></script>
+    @endunless
 @endpush
 
 @section('content')
@@ -52,7 +55,8 @@
             <x-button type="submit" form="archive-form" formaction="{{ route('archives.form_preview') }}" formtarget="dms-print-frame" formnovalidate data-print-modal
                 title="Buka Pratinjau & Cetak Form Pengajuan Dokumen dari isian formulir ini (tidak menyimpan data)"><x-icon name="printer" />Form Pengajuan</x-button>
             @unless ($isEdit)
-                <x-link-button :href="route('archives.index', ['open_import' => 1])" title="Unggah template spreadsheet Excel (.xlsx) untuk mengisi banyak box dan berkas dokumen secara otomatis"><x-icon name="upload" />Impor Excel</x-link-button>
+                {{-- Opens the import modal on this page (single-window desktop client: no trip to the catalog). --}}
+                <x-button data-modal-open="archive-import-modal" title="Unggah template spreadsheet Excel (.xlsx) untuk mengisi banyak box dan berkas dokumen secara otomatis"><x-icon name="upload" />Impor Excel</x-button>
             @endunless
             <x-link-button :href="route('archives.index')" data-shortcut="Escape">Kembali (Esc)</x-link-button>
         </x-slot:actions>
@@ -130,5 +134,8 @@
     </form>
 
     @include('archives.partials.duplicate-box-modal')
+    @unless ($isEdit)
+        @include('archives.partials.import-modal')
+    @endunless
 </div>
 @endsection

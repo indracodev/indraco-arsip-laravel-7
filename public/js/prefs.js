@@ -93,10 +93,13 @@
                 if (next && img.getAttribute('src') !== next) { img.setAttribute('src', next); }
             });
         },
-        /* Desktop-first canvas (min 1024x720, owner decision): keep desktop layout active. */
+        /* Breakpoint classes in rem (width x 14 / font size), see public/css/layout.css. */
         fit: function () {
-            root.classList.add('bp-sm', 'bp-md', 'bp-lg');
-            root.classList.remove('bp-lt-sm', 'bp-lt-md', 'bp-lt-lg');
+            var width = window.innerWidth * 14 / prefs.font;
+            [['sm', 320], ['md', 768], ['lg', 1024]].forEach(function (bp) {
+                root.classList.toggle('bp-' + bp[0], width >= bp[1]);
+                root.classList.toggle('bp-lt-' + bp[0], width < bp[1]);
+            });
         }
     };
 
@@ -105,6 +108,7 @@
     prefs.fit();
     prefs.setTheme(stored.theme || 'light'); /* nothing stored = light (owner decision), not the OS theme */
     if (account) { prefs.rememberForLogin(prefs.theme); }
+    window.addEventListener('resize', prefs.fit);
     document.addEventListener('DOMContentLoaded', function () {
         prefs.label();
         prefs.syncImages();

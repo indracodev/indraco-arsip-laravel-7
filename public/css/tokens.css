@@ -99,9 +99,7 @@
     --weight-bold: 600;
     --line: 1.45;
 
-    /* Controls and layout (desktop baseline canvas: 1024px x 720px, owner decision) */
-    --canvas-min-w: 1024px;
-    --canvas-min-h: 720px;
+    /* Controls and layout */
     --size-control: 2.5714rem;     /* 36px */
     --size-control-sm: 2rem;       /* 28px */
     --size-topbar: 3.4286rem;      /* 48px */

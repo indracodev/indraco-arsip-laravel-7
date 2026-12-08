@@ -1,12 +1,14 @@
-/* App shell (desktop baseline canvas 1024px x 720px, owner decision):
-   top bar + horizontal top menu bar + content area. Smaller viewports scroll instead of
-   collapsing into mobile drawer/cards. */
+/* App shell: top bar + top menu bar + content. Below 1024px the menu becomes a drawer.
+   Breakpoints are classes on <html> set by public/js/prefs.js from the viewport width in rem
+   (width x 14 / font size): .bp-lg = ">= 1024px at 14px", .bp-lt-lg = below it, .bp-md /
+   .bp-lt-md for 768px, .bp-lt-sm for 320px. A media query in px (or em) ignores the per-user
+   font size; with rem breakpoints a page at font size F and width W lays out exactly like
+   width W x 14 / F at 14px. */
 .app {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
-    min-width: var(--canvas-min-w);
-    min-height: max(100vh, var(--canvas-min-h));
+    min-height: 100vh;
 }
 
 /* Top bar: 3 semantic columns (app info | quick search | account info); orange brand line on top. */
@@ -25,6 +27,7 @@
     border-top: 3px solid var(--color-brand);
     border-bottom: 1px solid var(--color-border);
 }
+.bp-lg .topbar__menu { display: none; } /* beats .btn (components.css loads later) */
 .topbar__col { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .topbar__col--app { justify-content: flex-start; }
 .topbar__col--search { justify-content: center; }
@@ -87,20 +90,51 @@
 }
 .nav__link:hover { background: var(--color-nav-hover); text-decoration: none; }
 .nav__link.is-active { background: var(--color-nav-active); border-bottom-color: var(--color-brand); font-weight: var(--weight-bold); }
+.backdrop { display: none; }
+
+/* Below 1024px (rem): hamburger + drawer menu. Hidden (not only moved) when closed, so its links are not tabbable. */
+.bp-lt-lg .app { grid-template-rows: auto minmax(0, 1fr); }
+.bp-lt-lg .topbar { grid-template-columns: minmax(0, 1fr) minmax(8rem, 16rem) auto; padding: var(--space-1) var(--space-3); }
+.bp-lt-lg .topbar__menu { display: inline-flex; }
+.bp-lt-lg .topnav {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: var(--z-drawer);
+    width: min(var(--size-drawer), 85vw);
+    overflow-y: auto;
+    padding: var(--space-3) var(--space-2);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform var(--duration) ease-out;
+}
+.bp-lt-lg .nav, .bp-lt-lg .nav__sub { flex-direction: column; flex-wrap: nowrap; gap: 2px; }
+.bp-lt-lg .nav__group { padding-left: 0; border-left: 0; }
+.bp-lt-lg .nav__heading { display: block; margin-top: var(--space-3); padding: 0 var(--space-3) var(--space-1); font-size: var(--text-xs); font-weight: var(--weight-bold); text-transform: uppercase; color: var(--color-nav-text-muted); }
+.bp-lt-lg .nav__link { display: block; height: auto; padding: var(--space-2) var(--space-3); border-bottom: 0; border-left: 3px solid transparent; border-radius: var(--radius); white-space: normal; }
+.bp-lt-lg .nav__link.is-active { border-left-color: var(--color-brand); }
+.bp-lt-lg .is-drawer-open .topnav { visibility: visible; transform: none; box-shadow: var(--shadow-modal); }
+.bp-lt-lg .is-drawer-open .backdrop { display: block; position: fixed; inset: 0; z-index: calc(var(--z-drawer) - 1); background: var(--color-overlay); }
+.bp-lt-lg .main { padding: var(--space-4); }
+/* Below 768px: the top bar wraps instead of overflowing; search, user name and app name hide. */
+.bp-lt-md .topbar { display: flex; flex-wrap: wrap; column-gap: var(--space-2); padding: var(--space-1) var(--space-2); }
+.bp-lt-md .topbar__col--account { margin-left: auto; }
+.bp-lt-md .topbar__col--search, .bp-lt-md .topbar__user, .bp-lt-md .topbar__name, .bp-lt-md .topbar__divider, .bp-lt-md .lan__text, .bp-lt-md .hide-sm { display: none; }
+.bp-lt-md .main { padding: var(--space-3); }
 
 /* Content area carries the one static ambient background (>= viewport height below the menu). */
 .main { padding: var(--space-6); min-width: 0; background: var(--ambient); background-repeat: no-repeat; }
 .main > * + * { margin-top: var(--space-4); }
 
-/* Guest pages (login): desktop baseline canvas 1024x720 with adaptive scrim over indraco-bg.jpg. */
+/* Guest pages (login): adaptive scrim over indraco-bg.jpg. */
 .guest {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: var(--canvas-min-w);
-    min-height: max(100vh, var(--canvas-min-h));
-    padding: var(--space-6);
+    min-height: 100vh;
+    padding: var(--space-6) var(--space-4);
     background-color: var(--color-bg);
     background-image: var(--guest-scrim), var(--guest-bg-image);
     background-position: center;

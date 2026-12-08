@@ -52,3 +52,5 @@
     padding: var(--space-1) var(--space-3);
     font-size: var(--text-sm);
 }
+/* Phone + large font (rem width < 320px): a long status label wraps instead of overflowing. */
+.bp-lt-sm .badge { max-width: 100%; white-space: normal; }

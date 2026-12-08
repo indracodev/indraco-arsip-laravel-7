@@ -65,15 +65,16 @@ class DisplaySettingsTest extends TestCase
         $this->assertMatchesRegularExpression('/data-img-src-dark="[^"]*images\/logo-indraco-invert\.png\?v=[0-9a-f]{10}"/', $appHtml);
     }
 
-    public function test_desktop_canvas_minimum_is_1024x720(): void
+    public function test_layout_is_responsive_for_tablet_and_phone(): void
     {
-        $tokens = (string) file_get_contents(public_path('css/tokens.css'));
         $layout = (string) file_get_contents(public_path('css/layout.css'));
+        $table = (string) file_get_contents(public_path('css/components/table.css'));
+        $prefs = (string) file_get_contents(public_path('js/prefs.js'));
 
-        $this->assertStringContainsString('--canvas-min-w: 1024px;', $tokens);
-        $this->assertStringContainsString('--canvas-min-h: 720px;', $tokens);
-        $this->assertStringContainsString('min-width: var(--canvas-min-w);', $layout);
-        $this->assertStringContainsString('min-height: max(100vh, var(--canvas-min-h));', $layout);
+        $this->assertStringNotContainsString('canvas-min', $layout);
+        $this->assertStringContainsString('.bp-lt-lg .topnav', $layout);
+        $this->assertStringContainsString('.bp-lt-lg .table--cards tr', $table);
+        $this->assertStringContainsString("window.addEventListener('resize', prefs.fit)", $prefs);
     }
 
     public function test_theme_tokens_cover_dark_mode_and_print_stays_light(): void

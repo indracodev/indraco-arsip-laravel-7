@@ -106,15 +106,15 @@ class LayoutTest extends TestCase
         $this->assertStringNotContainsString('data-layout', $html);
     }
 
-    public function test_every_role_gets_a_flat_desktop_menu_without_dropdown_or_mobile_drawer(): void
+    public function test_every_role_gets_a_flat_menu_without_dropdown_and_a_drawer_on_small_screens(): void
     {
         foreach ([['admin', null, '/'], ['pic_gudang', null, '/'], ['pic_dept', 'HCS', '/archives']] as [$role, $dept, $url]) {
             $html = $this->actingAs($this->user($role, $dept))->get($url)->assertOk()->getContent();
 
             $this->assertStringNotContainsString('data-nav-group', $html, $role);
             $this->assertStringNotContainsString('nav__group-toggle', $html, $role);
-            $this->assertStringNotContainsString('topbar__menu', $html, $role);
-            $this->assertStringNotContainsString('toggleDrawer', $html, $role);
+            $this->assertStringContainsString('topbar__menu', $html, $role);
+            $this->assertStringContainsString('toggleDrawer', $html, $role);
             $this->assertStringContainsString('id="main-nav"', $html, $role);
         }
     }

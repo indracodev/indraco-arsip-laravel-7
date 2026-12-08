@@ -55,6 +55,8 @@
     padding: var(--space-1) var(--space-3);
     font-size: var(--text-sm);
 }
+/* Phone + large font (rem width < 320px): a long status label wraps instead of overflowing. */
+.bp-lt-sm .badge { max-width: 100%; white-space: normal; }
 
 /* button.css */
 /* <x-button>, <x-link-button>. Labels stay on one line; a label wider than its container
@@ -152,8 +154,9 @@
 .checkbox input { width: 1.1429rem; height: 1.1429rem; margin: 0; accent-color: var(--color-success); }
 
 /* detail.css */
-/* Archive detail page (archives/show): two-column desktop grid, data grid, files, timeline, file viewer. */
-.detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+/* Archive detail page (archives/show): two columns from 1024px (rem), data grid, files, timeline, file viewer. */
+.detail-grid { display: grid; gap: var(--space-4); align-items: start; }
+.bp-lg .detail-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .detail-grid > .stack { min-width: 0; }
 .notice__body { flex: 1; min-width: 0; }
 .notice .btn { flex: none; }
@@ -199,8 +202,9 @@
 .field__hint { font-size: var(--text-xs); color: var(--color-text-muted); }
 .field__error { font-size: var(--text-xs); color: var(--color-danger); }
 .form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.form-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.form-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bp-md .form-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bp-md .form-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bp-lg .form-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 /* file-input.css */
 /* <x-file-input> */
@@ -453,7 +457,8 @@ select.control.tone--info { border-color: var(--color-info); color: var(--color-
 .stat--danger { border-left-color: var(--color-danger); }
 .stat__label { font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--color-text-muted); text-transform: uppercase; }
 .stat__value { font-size: var(--text-xl); font-weight: var(--weight-bold); }
-.stat-ribbon { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.stat-ribbon { display: grid; gap: var(--space-3); }
+.bp-lg .stat-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .meter { height: 0.5714rem; margin-top: var(--space-2); border-radius: var(--radius-pill); background: var(--color-hover); overflow: hidden; }
 .meter__bar { display: block; height: 100%; background: var(--color-accent); }
 .push-end { margin-left: auto; }
@@ -470,7 +475,7 @@ select.control.tone--info { border-color: var(--color-info); color: var(--color-
 .settings-logo--dark { background: var(--color-nav-bg); border-color: var(--color-nav-border); }
 
 /* table.css */
-/* <x-table>: desktop table layout inside scrollable wrapper. */
+/* <x-table>; below 1024px (rem) each row becomes a card (cells show their data-label). */
 .table-wrap { overflow-x: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
 .table { width: 100%; font-size: var(--text-sm); }
 .table th, .table td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-border); }
@@ -499,6 +504,49 @@ select.control.tone--info { border-color: var(--color-info); color: var(--color-
 td[data-quick] { cursor: pointer; }
 td[data-quick]:hover { background: var(--color-hover); }
 [data-quick][aria-busy="true"] { cursor: progress; opacity: 0.7; }
+/* Card mode below 1024px: a 10-column table cannot fit 768-1023px without hiding the actions
+   behind a horizontal scroll (finding R15). Each row becomes a card; the cell label sits in the
+   left column and the cell content stacks in the right one, so tags go under the title (R16).
+   768-1023px: cells in two columns; title and actions span the card. Widths are rem breakpoints
+   (classes from public/js/prefs.js, see layout.css), so a large font switches to cards earlier.
+   Below 320px (rem: a phone with a large font) the label goes above its value. */
+.bp-lt-lg .table-wrap { border: 0; background: transparent; overflow: visible; }
+.bp-lt-lg .table--cards thead { display: none; }
+.bp-lt-lg .table--cards, .bp-lt-lg .table--cards tbody { display: block; width: 100%; }
+.bp-lt-lg .table--cards tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+.bp-lt-lg .table--cards td {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 34%) minmax(0, 1fr);
+    column-gap: var(--space-3);
+    align-items: start;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+/* Content-width values (badges, BARU marker, title link) instead of stretching across the cell (R19). */
+.bp-lt-lg .table--cards td > * { grid-column: 2; justify-self: start; max-width: 100%; }
+.bp-lt-lg .table--cards td > .table__note { justify-self: stretch; }
+.bp-lt-lg .table--cards td::before { content: attr(data-label); grid-column: 1; grid-row: 1 / span 20; font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--color-text-muted); text-transform: uppercase; }
+.bp-lt-lg .table--cards td[data-label=""] { display: block; }
+.bp-lt-lg .table--cards td[data-label=""]::before { display: none; }
+.bp-lt-lg .table--cards .table__select { position: absolute; top: 0; right: 0; border: 0; }
+.bp-lt-lg .table--cards .table__select + td { padding-right: var(--space-8); }
+.bp-lt-lg .table--cards .table__actions { text-align: right; border-bottom: 0; }
+.bp-md.bp-lt-lg .table--cards tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bp-md.bp-lt-lg .table--cards .table__wide, .bp-md.bp-lt-lg .table--cards .table__actions { grid-column: 1 / -1; }
+/* A wide cell spans both columns: keep its label column as narrow as in a half-width cell. */
+.bp-md.bp-lt-lg .table--cards .table__wide { grid-template-columns: minmax(6.5rem, 17%) minmax(0, 1fr); }
+.bp-lt-sm .table--cards td { grid-template-columns: minmax(0, 1fr); }
+.bp-lt-sm .table--cards td::before { grid-row: auto; }
+.bp-lt-sm .table--cards td > * { grid-column: 1; }
 
 /* textarea.css */
 /* <x-textarea> (uses .control from input.css) */

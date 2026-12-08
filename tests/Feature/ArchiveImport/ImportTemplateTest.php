@@ -57,7 +57,9 @@ class ImportTemplateTest extends TestCase
         $this->actingAs($this->admin)->get('/archives?open_import=1')->assertOk()
             ->assertSee('Tersimpan di Gudang (Data Existing)')->assertSee('"openOnLoad":true', false);
         $this->actingAs($this->picHcs)->get('/archives/create')->assertOk()
-            ->assertSee(route('archives.index', ['open_import' => 1]), false)->assertDontSee('Data Pengajuan Berhasil Dimuat dari File Excel!');
+            ->assertSee('data-modal-open="archive-import-modal"', false)->assertSee('id="archive-import-modal"', false)
+            ->assertSee('js/pages/archive-import.js', false)->assertDontSee('open_import', false)
+            ->assertDontSee('Data Pengajuan Berhasil Dimuat dari File Excel!');
     }
 
     private function download(User $user, string $format): string

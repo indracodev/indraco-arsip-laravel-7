@@ -31,10 +31,12 @@
    <script src="{{ \App\Support\Asset::url('js/pages/notifications.js') }}" defer></script>
 </head>
 
-<body>
+<body x-data="shell" :class="{ 'is-drawer-open': drawer }" @keydown.escape.window="closeDrawer()">
    <div class="app">
       <header class="topbar">
          <div class="topbar__col topbar__col--app">
+            <x-button variant="ghost" class="btn--icon topbar__menu" @click="toggleDrawer()" aria-label="Menu"
+               aria-controls="main-nav" ::aria-expanded="drawer"><x-icon name="menu" /></x-button>
             <a href="{{ route('dashboard') }}" class="topbar__brand" title="{{ $appName }}">
                <x-brand-logo class="topbar__logo" width="121" height="24" />
                <span class="topbar__name">{{ $appName }}</span>
@@ -82,6 +84,7 @@
       </header>
 
       @include('layouts.partials.menu', ['groups' => \App\Support\Menu::grouped($user)])
+      <div class="backdrop" @click="closeDrawer()"></div>
 
       <main class="main" id="main">
          @include('users.partials.impersonation-banner')

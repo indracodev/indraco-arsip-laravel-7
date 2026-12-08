@@ -7,6 +7,12 @@
             var config = JSON.parse(document.getElementById('archive-import-config').textContent);
             var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
 
+            /* Opened from the create form: the import replaces its input on purpose, so no "unsaved data" prompt. */
+            function leave(url) {
+                window.dmsUnsaved = null;
+                window.location.href = url;
+            }
+
             function send(url, body) {
                 return fetch(url, {
                     method: 'POST',
@@ -94,7 +100,7 @@
 
                 loadToForm: function () {
                     this.run('form', config.loadToFormUrl, this.formData()).then(function (json) {
-                        if (json.ok) { window.location.href = json.redirect_url; }
+                        if (json.ok) { leave(json.redirect_url); }
                     });
                 },
 
@@ -117,7 +123,7 @@
                     }).then(function (ok) {
                         if (!ok) { return; }
                         self.run('commit', config.commitUrl, self.formData({ status: self.status, scan_input_form: pending ? self.scan : null })).then(function (json) {
-                            if (json.ok) { window.location.href = json.redirect_url; }
+                            if (json.ok) { leave(json.redirect_url); }
                         });
                     });
                 }
