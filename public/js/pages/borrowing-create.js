@@ -25,10 +25,14 @@
                     var self = this;
                     var ids = config.oldIds.length ? config.oldIds : config.selected;
                     var draft = null;
-                    if (!ids.length) {
+                    if (!config.oldIds.length) {
                         try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { draft = null; }
-                        if (draft && Number(draft.userId) === Number(config.userId)) {
-                            ids = draft.archiveIds || [];
+                        var draftIds = (draft && Number(draft.userId) === Number(config.userId) && draft.archiveIds) || [];
+                        /* No box in the URL, or the URL boxes are already in the draft (a reload of a "Tarik" page):
+                           keep the draft. Another "Tarik" box starts fresh (Laravel 7). */
+                        var sameRequest = draft && ids.every(function (id) { return draftIds.map(String).indexOf(String(id)) !== -1; });
+                        if (draft && Number(draft.userId) === Number(config.userId) && sameRequest) {
+                            ids = draftIds.length ? draftIds : ids;
                             if (draft.purpose && !self.purpose) { self.purpose = draft.purpose; }
                         }
                     }

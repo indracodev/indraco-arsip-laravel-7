@@ -82,7 +82,7 @@
         ok.textContent = options.confirmText || (type === 'danger' ? 'Ya, Hapus' : 'Ya, Lanjutkan');
         ok.className = 'btn ' + (type === 'danger' ? 'btn--danger' : 'btn--primary');
         /* Action colour (public/js/action-tone.js): the confirm type if it names one, else the label. */
-        if (['success', 'warning', 'info'].indexOf(type) !== -1) { ok.setAttribute('data-tone', type); } else { ok.removeAttribute('data-tone'); }
+        if (['success', 'warning'].indexOf(type) !== -1) { ok.setAttribute('data-tone', type); } else { ok.removeAttribute('data-tone'); }
         if (window.dmsTone) { window.dmsTone(ok); }
         var cancel = modal.querySelector('[data-confirm-cancel]');
         cancel.hidden = options.cancelText === false;

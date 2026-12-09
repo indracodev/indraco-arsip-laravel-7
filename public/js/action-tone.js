@@ -20,6 +20,10 @@
         var forced = el.getAttribute('data-tone');
         if (forced) { return forced === 'none' ? '' : forced; }
         var text = ' ' + (el.textContent || '').toLowerCase().replace(/\s+/g, ' ').trim() + ' ';
+        /* A rule phrase at the very start wins over a neutral first word ("Reset Pass" is not "Reset"). */
+        for (var p = 0; p < RULES.length; p++) {
+            for (var q = 0; q < RULES[p][1].length; q++) { if (text.indexOf(' ' + RULES[p][1][q]) === 0) { return RULES[p][0]; } }
+        }
         for (var n = 0; n < NEUTRAL.length; n++) { if (text.indexOf(' ' + NEUTRAL[n] + ' ') === 0) { return ''; } }
         for (var r = 0; r < RULES.length; r++) {
             for (var w = 0; w < RULES[r][1].length; w++) { if (text.indexOf(RULES[r][1][w]) !== -1) { return RULES[r][0]; } }

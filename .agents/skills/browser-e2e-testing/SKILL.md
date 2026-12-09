@@ -9,13 +9,13 @@ description: Detail khusus DMS Indraco L13 untuk uji alur di browser (Playwright
 
 ## Lingkungan
 - Server: `evironment\php-8.4.28-nts-Win32-vs17-x64\php.exe artisan serve --host=127.0.0.1 --port=8142`, dengan `PHPRC` diisi folder PHP itu. **Jangan pernah membuka `192.168.2.180`** (server produksi).
-- DB: `database/database.sqlite`. Cadangkan ke `%TEMP%` dan pulihkan di akhir, termasuk menghapus `-wal`/`-shm`.
+- DB: **jangan pakai `database/database.sqlite`** (sejak 2026-12-07 itu data produksi). Pakai DB terpisah: `DB_DATABASE=%TEMP%/dms-e2e.sqlite` + `APP_CONFIG_CACHE=bootstrap/cache/e2e-config.php`, lalu `migrate --seed`; hapus file itu di akhir. Contoh lengkap: `.agents/context/e2e-skenario-2026-12-09.md` bagian 0.
 - File progres: `storage/app/e2e-progress.md` (sudah di-gitignore).
 - Akun: `database/seeders/UserSeeder.php`, yaitu `admin@`, `gudang@`, dan `<kode-dept>@indraco.com` (misalnya `hcs@`). Password ada di konstanta seeder.
 - Mode desktop: buka sekali `/?dms_client=desktop`, jendela 1366×768. Dalam mode ini tidak boleh ada tab atau popup baru; cetak dan pratinjau harus berupa modal.
 
 ## URL asli
-`/archives`, `/archives/create`, `/archives/{id}`, `/archives/{id}/edit`, `/borrowings`, `/borrowings/create`, `/master/users`, `/master/departments`, `/master/warehouses`, `/master/warehouses/layout`, `/settings`, `/logs`, `/diagnostics`, `/reports`. Bila ragu, cek dengan `php artisan route:list`.
+`/archives`, `/archives/create`, `/archives/{id}`, `/archives/{id}/edit`, `/borrowings`, `/borrowings/create`, `/master/users`, `/master/departments`, `/master/warehouses`, `/master/warehouses/layout`, `/master/numbering`, `/settings`, `/logs`, `/diagnostics` (Live Monitor), `/reports`. Bila ragu, cek dengan `php artisan route:list`.
 
 ## Selector
 | Elemen | Selector |
