@@ -10,6 +10,7 @@
         'previewUrl' => route('archives.import.preview'),
         'commitUrl' => route('archives.import.commit'),
         'loadToFormUrl' => route('archives.import.load_to_form'),
+        'today' => now()->toDateString(),
         'openOnLoad' => request()->boolean('open_import'),
     ];
 @endphp
@@ -39,6 +40,10 @@
             <p class="notice__body text-sm" x-text="'Berkas Template Berhasil Diunduh! Berkas: ' + downloaded + ' (Tersimpan di: Folder Downloads Komputer, %USERPROFILE%\\Downloads\\)'"></p>
             <x-button size="sm" @click="downloaded = ''" title="Tutup Notifikasi">Tutup</x-button>
         </div>
+
+        <x-field label="TGL. SERAH TERIMA FISIK KE GUDANG" for="archive_import_handover" required hint="Berlaku untuk semua box di file; jatuh tempo dihitung dari tanggal ini (maksimal hari ini)">
+            <x-input name="import_handover" id="archive_import_handover" type="date" :max="now()->toDateString()" x-model.lazy="handover" />
+        </x-field>
 
         <x-field label="Pilih File Spreadsheet (.xlsx / .csv)" for="archive_import_file">
             <div class="cluster">

@@ -32,6 +32,7 @@
             return {
                 file: null,
                 scan: null,
+                handover: config.today,
                 result: null,
                 status: 'draft',
                 errors: [],
@@ -40,6 +41,14 @@
                 downloaded: '',
 
                 init: function () {
+                    var self = this;
+                    /* Opened from the submission form: start from the handover date typed there. */
+                    document.addEventListener('click', function (event) {
+                        var field = document.getElementById('tgl_penyerahan');
+                        if (field && field.value && event.target.closest('[data-modal-open="archive-import-modal"]')) { self.handover = field.value; }
+                    });
+                    /* Another handover date = another expiry: validate the file again. */
+                    this.$watch('handover', function () { self.result = null; });
                     if (config.openOnLoad) {
                         var opener = document.querySelector('[data-modal-open="archive-import-modal"]');
                         if (opener) { opener.click(); }
@@ -60,6 +69,7 @@
                 formData: function (extra) {
                     var data = new FormData();
                     data.append('file', this.file);
+                    data.append('tgl_penyerahan', this.handover || '');
                     Object.keys(extra || {}).forEach(function (key) { if (extra[key]) { data.append(key, extra[key]); } });
                     return data;
                 },

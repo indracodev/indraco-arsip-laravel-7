@@ -8,6 +8,7 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use ZipArchive;
 
 /**
@@ -30,9 +31,16 @@ class ArchiveImportRequest extends FormRequest
 
         return [
             'file' => ['required', 'file', 'max:5120', 'extensions:xlsx,xlsm,csv', $this->readable(...)],
+            'tgl_penyerahan' => ['nullable', 'date', 'before_or_equal:today'],
             'status' => $isCommit ? ['required', $allowedStatuses] : ['exclude'],
             'scan_input_form' => $isCommit ? FileStorage::rules() : ['exclude'],
         ];
+    }
+
+    /** Handover date of every box of the file; expiry is counted from it, like on the form (owner 2026-12-11). */
+    public function handover(): Carbon
+    {
+        return Carbon::parse($this->validated('tgl_penyerahan') ?? today());
     }
 
     /** @return array<string, string> */

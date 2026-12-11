@@ -65,6 +65,16 @@ class ImportCommitTest extends TestCase
         $this->assertSame($imported, $this->storedBoxes());
     }
 
+    public function test_expiry_follows_the_handover_date_of_the_import(): void
+    {
+        $upload = ['file' => $this->xlsxFile($this->sampleRows()), 'tgl_penyerahan' => '2026-05-10'];
+        $this->actingAs($this->picHcs)->post('/archives/import/preview', $upload)->assertOk()->assertJsonPath('boxes.1.retention_expiry_date', '2027-05-31');
+        $this->post('/archives/import/commit', $upload + ['status' => 'pending_verification', 'scan_input_form' => $this->pdf()])->assertOk();
+
+        $this->assertSame(['2026-05-10 00:00:00', '2027-05-31 00:00:00'], array_values((array) DB::table('archives')->where('title', 'Box Payroll')->first(['tgl_penyerahan', 'retention_expiry_date'])));
+        $this->post('/archives/import/commit', ['tgl_penyerahan' => '2026-11-25', 'status' => 'draft'] + $upload)->assertStatus(422);
+    }
+
     public function test_pic_department_and_status_are_enforced_server_side(): void
     {
         $rows = $this->sampleRows();

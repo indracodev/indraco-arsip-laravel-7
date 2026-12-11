@@ -108,4 +108,12 @@ class ImportPreviewTest extends TestCase
         }
         $this->actingAs($this->gudang)->get('/archives')->assertOk()->assertDontSee('archive-import-modal');
     }
+
+    public function test_only_admin_chooses_the_status_after_import(): void
+    {
+        $this->actingAs($this->picHcs)->get('/archives')->assertOk()->assertDontSee('Status Pasca-Impor')
+            ->assertSee('Lanjutkan ke Form Pengajuan')->assertSee('Simpan sebagai Draft');
+        $this->actingAs($this->admin)->get('/archives')->assertOk()->assertSee('Status Pasca-Impor')
+            ->assertSee('value="pending_verification" x-model="status"', false)->assertSee('value="in_warehouse" x-model="status"', false);
+    }
 }

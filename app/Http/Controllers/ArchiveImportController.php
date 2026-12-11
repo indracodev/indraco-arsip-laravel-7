@@ -31,14 +31,14 @@ class ArchiveImportController extends Controller
     {
         Gate::authorize('create', Archive::class);
 
-        return response()->json($import->preview($this->file($request), $this->user($request)));
+        return response()->json($import->preview($this->file($request), $this->user($request), $request->handover()));
     }
 
     public function commit(ArchiveImportRequest $request, ArchiveImport $import): JsonResponse
     {
         Gate::authorize('create', Archive::class);
         $scan = $request->file('scan_input_form');
-        $result = $import->commit($this->file($request), $this->user($request), (string) $request->validated('status'), $scan instanceof UploadedFile ? $scan : null);
+        $result = $import->commit($this->file($request), $this->user($request), (string) $request->validated('status'), $scan instanceof UploadedFile ? $scan : null, $request->handover());
         if ($result['errors'] !== []) {
             return response()->json(['success' => false, 'errors' => $result['errors']], 422);
         }
@@ -51,7 +51,7 @@ class ArchiveImportController extends Controller
     public function loadToForm(ArchiveImportRequest $request, ArchiveImport $import): JsonResponse
     {
         Gate::authorize('create', Archive::class);
-        $result = $import->formInput($this->file($request), $this->user($request));
+        $result = $import->formInput($this->file($request), $this->user($request), $request->handover());
         if ($result['errors'] !== []) {
             return response()->json(['success' => false, 'errors' => $result['errors']], 422);
         }

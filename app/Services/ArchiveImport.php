@@ -13,6 +13,7 @@ use App\Models\WarehouseLocation;
 use App\Models\WarehouseRackSlot;
 use DomainException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
@@ -49,19 +50,19 @@ final class ArchiveImport
      *
      * @return array<string, mixed>
      */
-    public function preview(UploadedFile $file, User $user): array
+    public function preview(UploadedFile $file, User $user, Carbon $handover): array
     {
         $parsed = $this->parser->parse($file, $user);
         $errors = $parsed['errors'];
         $warnings = $parsed['warnings'];
         foreach ($this->groups($parsed['boxes']) as $group) {
-            $errors = [...$errors, ...array_values($this->check($user, $group, true, null)[0])];
+            $errors = [...$errors, ...array_values($this->check($user, $group, true, null, $handover)[0])];
             // No scan in the preview: the missing scan form is reported on commit only.
-            foreach (array_diff_key($this->check($user, $group, false, null)[0], ['scan_input_form' => 0]) as $message) {
+            foreach (array_diff_key($this->check($user, $group, false, null, $handover)[0], ['scan_input_form' => 0]) as $message) {
                 $warnings[] = "Belum lengkap untuk Verifikasi Gudang: {$message}";
             }
         }
-        $boxes = array_map($this->previewBox(...), $parsed['boxes']);
+        $boxes = array_map(fn (array $box): array => $this->previewBox($box, $handover), $parsed['boxes']);
 
         return ['success' => $errors === [], 'errors' => $errors, 'warnings' => $warnings, 'boxes' => $boxes,
             'total_boxes' => count($boxes), 'total_items' => array_sum(array_map(fn (array $b): int => count($b['items']), $boxes))];
@@ -73,7 +74,7 @@ final class ArchiveImport
      *
      * @return array{errors: list<string>, message: string}
      */
-    public function commit(UploadedFile $file, User $user, string $status, ?UploadedFile $scan): array
+    public function commit(UploadedFile $file, User $user, string $status, ?UploadedFile $scan, Carbon $handover): array
     {
         if ($status === 'in_warehouse' && ! $user->isAdmin()) {
             return ['errors' => ['Hanya Admin yang dapat mengimpor langsung ke gudang.'], 'message' => ''];
@@ -84,7 +85,7 @@ final class ArchiveImport
         $groups = $this->groups($parsed['boxes']);
         $errors = $parsed['errors'];
         foreach ($groups as $key => $group) {
-            [$messages, $groups[$key]['data']] = $this->check($user, $group, $isDraft, $isWarehouse ? null : $scan, $isWarehouse);
+            [$messages, $groups[$key]['data']] = $this->check($user, $group, $isDraft, $isWarehouse ? null : $scan, $handover, $isWarehouse);
             $errors = [...$errors, ...array_values($messages)];
         }
         if ($errors !== [] || $groups === []) {
@@ -129,11 +130,11 @@ final class ArchiveImport
      *
      * @return array{errors: list<string>, input: array<string, mixed>, boxes: int, items: int}
      */
-    public function formInput(UploadedFile $file, User $user): array
+    public function formInput(UploadedFile $file, User $user, Carbon $handover): array
     {
         $parsed = $this->parser->parse($file, $user);
         $boxes = $parsed['boxes'];
-        $input = ['department_id' => $boxes[0]['department']->id ?? $user->department_id, 'tgl_penyerahan' => now()->format('Y-m-d'), 'boxes' => $this->formBoxes($boxes)];
+        $input = ['department_id' => $boxes[0]['department']->id ?? $user->department_id, 'tgl_penyerahan' => $handover->format('Y-m-d'), 'boxes' => $this->formBoxes($boxes)];
 
         return ['errors' => $parsed['errors'] ?: ($boxes === [] ? ['File tidak berisi box arsip yang dapat diimpor.'] : []), 'input' => $input,
             'boxes' => count($boxes), 'items' => array_sum(array_map(fn (array $b): int => count($b['items']), $boxes))];
@@ -145,10 +146,10 @@ final class ArchiveImport
      * @param  array{department: Department, boxes: list<array<string, mixed>>}  $group
      * @return array{0: array<string, string>, 1: array<string, mixed>} [messages by field key, validated data]
      */
-    private function check(User $user, array $group, bool $isDraft, ?UploadedFile $scan, bool $allowNoScan = false): array
+    private function check(User $user, array $group, bool $isDraft, ?UploadedFile $scan, Carbon $handover, bool $allowNoScan = false): array
     {
         $payload = ['submit_action' => $isDraft ? 'draft' : 'submit', 'department_id' => $group['department']->id,
-            'tgl_penyerahan' => now()->format('Y-m-d'), 'boxes' => $this->formBoxes($group['boxes'])];
+            'tgl_penyerahan' => $handover->format('Y-m-d'), 'boxes' => $this->formBoxes($group['boxes'])];
         $form = ArchiveSubmissionRequest::create('/archives', 'POST', $payload, [], $scan ? ['scan_input_form' => $scan] : []);
         $form->setUserResolver(fn (): User => $user);
         if ($allowNoScan) {
@@ -277,10 +278,10 @@ final class ArchiveImport
      * @param  array<string, mixed>  $box
      * @return array<string, mixed>
      */
-    private function previewBox(array $box): array
+    private function previewBox(array $box, Carbon $handover): array
     {
-        $items = $this->builder->items($box['items'], true);
-        $values = $this->builder->boxAttributes($box, $items, $box['department'], now());
+        $items = $this->builder->items($box['items'], true, $handover);
+        $values = $this->builder->boxAttributes($box, $items, $box['department'], $handover);
 
         return [
             'temp_box_id' => $box['temp_box_id'], 'title' => $box['title'], 'name' => $box['title'],
