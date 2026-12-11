@@ -1,7 +1,7 @@
-{{-- Section 1 (Laravel 7 create_unit_section / edit_unit_section): company, department, sub-department, handover date. --}}
+{{-- Section 1 (Laravel 7 create_unit_section / edit_unit_section): company, department, handover date. Sub-department: per box only (owner 2026-12-11). --}}
 @php($isPic = $user->role === \App\Models\User::ROLE_PIC_DEPT)
 <x-card :title="$isEdit ? '1. Identitas Unit Kerja & Penyerahan Dokumen' : '1. Identitas Unit Kerja & Tanggal Serah Terima Pengajuan'">
-    <div class="form-grid form-grid--2">
+    <div class="form-grid form-grid--2 form-grid--3">
         <x-field label="PERUSAHAAN ENTITAS" for="company_display" required>
             <input type="hidden" name="company_name" value="{{ old('company_name', $archive->company_name ?? \App\Services\ArchiveBoxBuilder::DEFAULT_COMPANY) }}">
             <x-input name="company_display" :value="old('company_name', $archive->company_name ?? \App\Services\ArchiveBoxBuilder::DEFAULT_COMPANY)" disabled title="Perusahaan entitas terkunci" />
@@ -19,17 +19,6 @@
                     </template>
                 </select>
             @endif
-        </x-field>
-
-        <x-field label="SUB-DEPARTEMEN" for="sub_department_id" optional>
-            <input type="hidden" name="sub_department_id" :value="subDeptId === 'inti' ? '' : subDeptId">
-            <select id="sub_department_id" class="control" x-model="subDeptId" @change="onHeaderSubDeptChange()">
-                <option value="">-- Pilih Sub-Departemen --</option>
-                <template x-if="hasCoreDocs() || subDeptId === 'inti'"><option value="inti">Inti Departemen</option></template>
-                <template x-for="s in subDepartments()" :key="s.id">
-                    <option :value="String(s.id)" :selected="String(s.id) === subDeptId" x-text="s.code + ' - ' + s.name"></option>
-                </template>
-            </select>
         </x-field>
 
         <x-field :label="$isEdit ? 'TGL. PENYERAHAN DOKUMEN' : 'TGL. SERAH TERIMA FISIK KE GUDANG'" for="tgl_penyerahan" required error="tgl_penyerahan"

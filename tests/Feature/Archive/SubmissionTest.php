@@ -28,9 +28,9 @@ class SubmissionTest extends TestCase
         $this->actingAs($this->picHcs)->get('/archives/create')->assertOk()
             ->assertSeeInOrder([
                 'Form Pengajuan Multi-Box Arsip (TB 30g)',
-                '1. Identitas Unit Kerja &amp; Tanggal Serah Terima Pengajuan', 'PERUSAHAAN ENTITAS', 'DEPARTEMEN PEMILIK ARSIP', 'SUB-DEPARTEMEN', '(Opsional)', 'TGL. SERAH TERIMA FISIK KE GUDANG',
+                '1. Identitas Unit Kerja &amp; Tanggal Serah Terima Pengajuan', 'PERUSAHAAN ENTITAS', 'DEPARTEMEN PEMILIK ARSIP', 'TGL. SERAH TERIMA FISIK KE GUDANG',
                 '2. Pengelolaan Multi-Box Arsip', 'Tambah Box', 'Duplikat Box...',
-                'NAMA / JUDUL BOX', 'SUB-DEPARTEMEN', 'KATEGORI DOKUMEN (Terkunci)', 'KONDISI FISIK WADAH BOX', 'PERIODE DOKUMEN (BULAN)', 'Ikuti Periode Box Sebelumnya',
+                'NAMA / JUDUL BOX', 'SUB-DEPARTEMEN', '(Opsional)', 'KATEGORI DOKUMEN (Terkunci)', 'KONDISI FISIK WADAH BOX', 'PERIODE DOKUMEN (BULAN)', 'Ikuti Periode Box Sebelumnya',
                 'Tambah Berkas', 'Tambah 5 Baris', 'NAMA DOKUMEN / BERKAS ARSIP', 'PERIODE MULAI', 'PERIODE SELESAI', 'KETERANGAN',
                 '1. Scan / Berkas Formulir Pengajuan Fisik', 'WAJIB UNTUK PENGAJUAN', '2. Foto Fisik Box / Lampiran Digital', 'OPSIONAL',
                 'Batal', 'Simpan Sementara (Draft)', 'Simpan &amp; Ajukan 1 Box Arsip',

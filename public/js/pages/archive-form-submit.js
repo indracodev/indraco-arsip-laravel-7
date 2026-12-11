@@ -39,15 +39,14 @@
                 if (draft &&Number(draft.userId) === Number(config.userId) && Array.isArray(draft.boxes) && draft.boxes.length) {
                     this.boxes = draft.boxes.map(function (b) { return self.newBox(b, b.items || []); });
                     this.tglPenyerahan = draft.tglPenyerahan || this.tglPenyerahan;
-                    /* Laravel 7 restored the unit too: department (admin), header sub department, active box. */
+                    /* Laravel 7 restored the unit too: department (admin), active box. */
                     if (draft.deptId) { this.deptId = String(draft.deptId); }
                     this.$nextTick(function () {
-                        if (draft.subDeptId !== undefined) { self.subDeptId = draft.subDeptId; }
                         self.activeBox = Math.min(Number(draft.activeBox) || 0, self.boxes.length - 1);
                     });
                     this.restored = draft.savedAt;
                 }
-                ['boxes', 'tglPenyerahan', 'deptId', 'subDeptId', 'activeBox'].forEach(function (key) { self.$watch(key, function () { self.queueAutosave(); }); });
+                ['boxes', 'tglPenyerahan', 'deptId', 'activeBox'].forEach(function (key) { self.$watch(key, function () { self.queueAutosave(); }); });
                 /* Excel import (or a form sent back by the server) exists only for this one page view: save it
                    now, so "Kembali" / a closed window right after loading loses nothing (Laravel 7 did too). */
                 if (!config.restoreDraft) { this.queueAutosave(); }
@@ -57,7 +56,7 @@
                 clearTimeout(saveTimer);
                 saveTimer = setTimeout(function () {
                     if (submitting || !self.hasContent()) { return; }
-                    store('set', { userId: config.userId, tglPenyerahan: self.tglPenyerahan, deptId: self.deptId, subDeptId: self.subDeptId, activeBox: self.activeBox,
+                    store('set', { userId: config.userId, tglPenyerahan: self.tglPenyerahan, deptId: self.deptId, activeBox: self.activeBox,
                         savedAt: new Date().toLocaleTimeString('id-ID'), boxes: JSON.parse(JSON.stringify(self.boxes)) });
                 }, 400);
             },

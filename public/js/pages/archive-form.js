@@ -25,7 +25,6 @@
                 config: config,
                 departments: config.departments,
                 deptId: String(config.deptId || ''),
-                subDeptId: config.subDeptId || '',
                 tglPenyerahan: config.tglPenyerahan,
                 currentMonth: month,
                 activeBox: 0,
@@ -36,10 +35,7 @@
                     var self = this;
                     var start = config.boxes || [{ items: [1, 2, 3].map(blankItem) }];
                     this.boxes = start.map(function (b) { return self.newBox(b, b.items || []); });
-                    this.boxes.forEach(function (box) {
-                        if (self.subDeptId && !box.sub_department_id) { box.sub_department_id = self.subDeptId; }
-                        self.onBoxSubDeptChange(box, true);
-                    });
+                    this.boxes.forEach(function (box) { self.onBoxSubDeptChange(box, true); });
                     this.initSubmit();
                 },
 
@@ -68,7 +64,7 @@
 
                 addBox: function () {
                     var prev = this.boxes[this.activeBox] || this.boxes[this.boxes.length - 1];
-                    var box = this.newBox({ sub_department_id: prev ? prev.sub_department_id : this.subDeptId, periode_bulan: prev ? prev.periode_bulan : '1', follow_previous: true }, []);
+                    var box = this.newBox({ sub_department_id: prev ? prev.sub_department_id : '', periode_bulan: prev ? prev.periode_bulan : '1', follow_previous: true }, []);
                     var available = this.masterFor(box);
                     box.document_type = box.sub_department_id && available.length ? (available[0].document_type || '') : '';
                     this.boxes.push(box);
@@ -166,7 +162,7 @@
                 /* Master Berkas of the box's sub-department (+ general ones); "inti" = department only. */
                 masterFor: function (box) {
                     var all = this.dept() ? this.dept().master_archives : [];
-                    var sub = box.sub_department_id || this.subDeptId;
+                    var sub = box.sub_department_id;
                     var general = all.filter(function (m) { return !m.sub_department_id; });
                     if (sub === 'inti') { return general; }
                     if (!sub) { return all; }
@@ -200,13 +196,9 @@
                         box.document_type = box.sub_department_id && available.length ? (available[0].document_type || '') : '';
                     }
                 },
-                onHeaderSubDeptChange: function () {
-                    var self = this;
-                    this.boxes.forEach(function (box) { box.sub_department_id = self.subDeptId; self.onBoxSubDeptChange(box, false); });
-                },
                 onDeptChange: function () {
-                    this.subDeptId = '';
-                    this.onHeaderSubDeptChange();
+                    var self = this;
+                    this.boxes.forEach(function (box) { box.sub_department_id = ''; self.onBoxSubDeptChange(box, false); });
                 }
             };
 

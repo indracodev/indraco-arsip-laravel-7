@@ -21,13 +21,12 @@
     <div class="field">
         <label class="field__label" :for="'box_sub_' + bIdx">SUB-DEPARTEMEN <span class="field__optional">(Opsional)</span></label>
         <select class="control" :id="'box_sub_' + bIdx" :name="'boxes[' + bIdx + '][sub_department_id]'" x-model="box.sub_department_id" @change="onBoxSubDeptChange(box, false)">
-            <option value="">-- Ikuti Sub-Dept Induk / Semua --</option>
+            <option value="">-- Pilih Sub-Departemen --</option>
             <template x-if="hasCoreDocs() || box.sub_department_id === 'inti'"><option value="inti" :selected="box.sub_department_id === 'inti'">Inti Departemen</option></template>
             <template x-for="s in subDepartments()" :key="s.id">
                 <option :value="String(s.id)" :selected="String(s.id) === box.sub_department_id" x-text="s.code + ' - ' + s.name"></option>
             </template>
         </select>
-        <span class="field__hint" x-text="box.sub_department_id ? (box.sub_department_id === 'inti' ? 'Inti Dept' : 'Khusus Box Ini') : 'Mewarisi Dept Induk'"></span>
     </div>
 
     <div class="field">
