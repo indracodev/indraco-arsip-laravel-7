@@ -74,10 +74,13 @@
                     this.boxes.push(box);
                     this.activeBox = this.boxes.length - 1;
                 },
+                /* Every delete button asks first when there is something to lose; an empty row / box goes at once (owner 2026-12-11). */
+                itemHasData: function (it) { return !!((it.document_name || '').trim() || (it.notes || '').trim()); },
                 removeBox: function (index) {
-                    var self = this;
+                    var self = this, box = this.boxes[index];
                     if (this.boxes.length <= 1) { window.showAlertModal('Pengajuan minimal harus memiliki 1 box arsip.', 'Perhatian'); return; }
-                    window.showConfirmModal({ title: 'Hapus Box Arsip', message: 'Apakah Anda yakin ingin menghapus Box #' + (index + 1) + '? Seluruh butir berkas di dalam box ini akan dihapus.', type: 'danger', confirmText: 'Ya, Hapus Box' })
+                    var ask = box.title.trim() || box.items.some(this.itemHasData);
+                    (!ask ? Promise.resolve(true) : window.showConfirmModal({ title: 'Hapus Box Arsip', message: 'Apakah Anda yakin ingin menghapus Box #' + (index + 1) + '? Seluruh butir berkas di dalam box ini akan dihapus.', type: 'danger', confirmText: 'Ya, Hapus Box' }))
                         .then(function (ok) {
                             if (!ok) { return; }
                             self.boxes.splice(index, 1);
@@ -121,7 +124,10 @@
                 removeItem: function (boxIndex, itemIndex) {
                     var box = this.boxes[boxIndex];
                     if (box.items.length <= 1) { window.showAlertModal('Box minimal harus memiliki 1 butir dokumen.', 'Perhatian'); return; }
-                    box.items.splice(itemIndex, 1);
+                    if (!this.itemHasData(box.items[itemIndex])) { box.items.splice(itemIndex, 1); return; }
+                    var name = box.items[itemIndex].document_name;
+                    window.showConfirmModal({ title: 'Hapus Baris Dokumen', message: 'Apakah Anda yakin ingin menghapus Baris #' + (itemIndex + 1) + (name ? ' "' + name + '"' : '') + ' dari Box #' + (boxIndex + 1) + '?', type: 'danger', confirmText: 'Ya, Hapus' })
+                        .then(function (ok) { if (ok) { box.items.splice(itemIndex, 1); } });
                 },
                 validatePeriod: function (it) {
                     if (it.period_end && it.period_end > month) { it.period_end = month; }
@@ -167,7 +173,7 @@
                     var specific = all.filter(function (m) { return String(m.sub_department_id) === String(sub); });
                     return specific.concat(general);
                 },
-                masterLabel: function (m) { return (m.code ? m.code + ' - ' : '') + m.name + (m.document_type ? ' [' + m.document_type + ']' : ''); },
+                masterLabel: function (m) { return (m.code ? m.code + ' - ' : '') + m.name; },
                 isCustomName: function (box, it) { return !!it.document_name && !this.masterFor(box).some(function (m) { return m.name === it.document_name; }); },
                 onMasterDocChange: function (box, it, event) {
                     if (it.document_name === '__custom__') {

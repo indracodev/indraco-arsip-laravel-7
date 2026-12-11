@@ -81,9 +81,15 @@
                 }
                 if (name === 'scan_input_form') { this.hasScanForm = !!file || (!!config.hasExistingScan && !this.removeScan); }
             },
-            toggleRemoveScan: function () {
-                this.removeScan = !this.removeScan;
-                this.hasScanForm = !this.removeScan || !!document.getElementById('scan_input_form').files.length;
+            /* "Hapus / Ganti" of a saved file asks first; "Batal Hapus" (undo) does not. */
+            toggleRemove: function (key, label) {
+                var self = this;
+                (this[key] ? Promise.resolve(true) : window.showConfirmModal({ title: 'Hapus / Ganti File', message: 'Apakah Anda yakin ingin menghapus ' + label + ' yang tersimpan? File dihapus saat formulir disimpan.', type: 'danger', confirmText: 'Ya, Hapus' }))
+                    .then(function (ok) {
+                        if (!ok) { return; }
+                        self[key] = !self[key];
+                        if (key === 'removeScan') { self.hasScanForm = !self.removeScan || !!document.getElementById('scan_input_form').files.length; }
+                    });
             },
 
             /* Laravel 7 validateAllFormRequirements: first problem -> message + focus. */

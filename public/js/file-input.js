@@ -50,9 +50,12 @@
         clear.textContent = 'Hapus';
         clear.title = 'Hapus berkas ini dan pilih file lain';
         clear.addEventListener('click', function () {
-            input.value = '';
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-            input.focus();
+            window.showConfirmModal({ title: 'Hapus Berkas', message: 'Apakah Anda yakin ingin menghapus berkas "' + file.name + '" dari pilihan?', type: 'danger', confirmText: 'Ya, Hapus' }).then(function (ok) {
+                if (!ok) { return; }
+                input.value = '';
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+                input.focus();
+            });
         });
         preview.append(thumb, meta, show, clear);
         box.after(preview);
