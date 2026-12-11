@@ -18,7 +18,26 @@
         });
     }
 
+    /* Modal-shaped skeleton until the fragment is there. */
+    function skeleton() {
+        var wait = document.createElement('div'), dialog = document.createElement('div');
+        wait.className = 'modal modal--wide';
+        dialog.className = 'modal__dialog';
+        dialog.appendChild(window.dmsSkeleton(6));
+        wait.appendChild(dialog);
+        document.body.appendChild(wait);
+        return wait;
+    }
+
     function open(url) {
+        var wait = skeleton();
+        var done = function () { wait.remove(); };
+        var loaded = load(url);
+        loaded.then(done, done);
+        return loaded;
+    }
+
+    function load(url) {
         return fetch(url, { credentials: 'same-origin', headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (response) {
                 if (!response.ok) { throw new Error('HTTP ' + response.status); }

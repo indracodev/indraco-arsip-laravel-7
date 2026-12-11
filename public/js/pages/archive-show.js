@@ -145,7 +145,8 @@
         ['file-prev', 'file', 'file-next'].forEach(function (k) { $('[data-v="' + k + '"]').hidden = list.length < 2; });
         $('[data-v="file"]').textContent = (list.indexOf(index) + 1) + ' / ' + list.length;
         apply();
-        say('Memuat berkas...');
+        stage().textContent = '';
+        stage().appendChild(window.dmsSkeleton(8));
         fetch(file.data, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
             .then(function (response) { return response.ok ? response.json().catch(function () { return {}; }) : failure(response); })
             .then(function (body) {

@@ -75,7 +75,7 @@
 
         function loadSlots() {
             var wanted = rack;
-            body.appendChild(el('p', 'text-muted', 'Memuat slot rak...'));
+            body.appendChild(window.dmsSkeleton(10));
             fetch(form.getAttribute('data-slots-url').replace('/0/', '/' + rack.id + '/'), { credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
                 .then(function (res) { if (!res.ok) { throw new Error('HTTP ' + res.status); } return res.json(); })
                 .then(function (data) {

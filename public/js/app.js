@@ -36,7 +36,39 @@
         if (submitter) { submitter.classList.add('is-loading'); }
     });
 
-    /* Page-load state (layout.css html.is-navigating): bar + progress cursor + a layer that blocks further clicks
+    /* Loading skeleton (components/skeleton.css): n rows of grey bars, for a modal, a panel or the next page. */
+    window.dmsSkeleton = function (rows) {
+        var box = document.createElement('div');
+        box.className = 'skel';
+        box.setAttribute('role', 'status');
+        box.setAttribute('aria-label', 'Memuat...');
+        for (var i = 0; i < rows; i++) {
+            var row = document.createElement('div');
+            row.className = 'skel__row';
+            for (var j = 0; j < 4; j++) { row.appendChild(document.createElement('i')); }
+            box.appendChild(row);
+        }
+        return box;
+    };
+
+    /* Skeleton of the next page over the content area: title, filter card, table. Header and menu stay visible. */
+    var skeletonPage = null;
+    function showSkeleton() {
+        var main = document.querySelector('.main'), bar = document.querySelector('.bp-lg .topnav') || document.querySelector('.topbar');
+        if (!main || !bar) { return; }
+        if (!skeletonPage) {
+            skeletonPage = document.createElement('div');
+            skeletonPage.className = 'skel-page';
+            var title = window.dmsSkeleton(1), filter = window.dmsSkeleton(1);
+            title.firstChild.classList.add('skel__row--title');
+            filter.firstChild.classList.add('skel__row--lg');
+            [title, filter, window.dmsSkeleton(14)].forEach(function (part) { skeletonPage.appendChild(part); });
+            document.body.appendChild(skeletonPage);
+        }
+        skeletonPage.style.top = Math.max(bar.getBoundingClientRect().bottom, main.getBoundingClientRect().top) + 'px';
+    }
+
+    /* Page-load state (html.is-navigating): skeleton + progress cursor + a layer that blocks further clicks
        while the browser waits for the next page (links, GET filters, form posts, reloads all fire beforeunload).
        Downloads keep the page, so they are skipped; anything else unexpected clears itself after 8 s. */
     var navTimer = null, downloading = false;
@@ -55,6 +87,7 @@
             e.returnValue = 'Data pengajuan formulir belum disimpan ke server. Apakah Anda yakin ingin meninggalkan atau memuat ulang halaman?';
             return;
         }
+        showSkeleton();
         document.documentElement.classList.add('is-navigating');
         clearTimeout(navTimer);
         navTimer = setTimeout(function () { document.documentElement.classList.remove('is-navigating'); }, 8000);

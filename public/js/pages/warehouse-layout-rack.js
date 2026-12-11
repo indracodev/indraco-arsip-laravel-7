@@ -19,7 +19,8 @@
         $('rack-sector').textContent = 'Sektor: ' + (rack.room_sector || 'Umum');
         $('rack-alloc').textContent = WL.allowed(rack).length ? 'Khusus: ' + WL.allowed(rack).map(WL.deptCode).join(', ') : 'Alokasi: Umum (Semua Departemen)';
         document.getElementById('wl-slot-search').value = '';
-        document.getElementById('wl-levels').textContent = 'Memuat slot rak...';
+        document.getElementById('wl-levels').textContent = '';
+        document.getElementById('wl-levels').appendChild(window.dmsSkeleton(10));
         inspect();
         window.dmsModal.open('wl-rack');
         load(slotCode);
