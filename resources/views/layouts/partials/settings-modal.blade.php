@@ -8,7 +8,7 @@
     Logo / LAN alert / maintenance (admin): link to the "Pengaturan Sistem" page (settings.index).
 --}}
 <x-modal id="settings-modal" title="Pengaturan Sistem & Tampilan" x-data="displaySettings" @modal-closed="revert()">
-    <div class="stack">
+    <div class="stack modal-cols">
         <div class="field">
             <span class="field__label">Ukuran Font Tampilan Antarmuka (Font Scaling)</span>
             <span class="text-sm">Ukuran Font Saat Ini: <strong x-text="size + 'px'"></strong></span>

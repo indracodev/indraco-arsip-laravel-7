@@ -22,7 +22,7 @@
         document.body.classList.add('modal-open');
         /* First VISIBLE target: a hidden button (e.g. the alert's cancel) cannot take focus, and
            querySelector on a selector list returns the first match in document order. */
-        var focus = ['[autofocus]', '.modal__footer .btn--primary', '.modal__footer .btn--danger', 'input, select, textarea, button']
+        var focus = ['[autofocus]', '.modal__dialog > .modal__footer .btn--primary', '.modal__dialog > .modal__footer .btn--danger', '.modal__body > form :is(input, select, textarea)', 'input, select, textarea, button']
             .map(function (selector) { return focusables(modal, selector)[0]; }).filter(Boolean)[0];
         if (focus) { focus.focus(); } else { modal.querySelector('.modal__dialog').focus(); }
     }

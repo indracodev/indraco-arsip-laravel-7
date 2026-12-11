@@ -12,8 +12,8 @@
     $items = $log->snapshot_items ?: ($archive && $archive->relationLoaded('items') ? $archive->items->map(fn ($i) => ['number' => $i->item_number, 'name' => $i->document_name, 'period' => $i->period_text, 'notes' => $i->notes])->all() : []);
 @endphp
 
-<x-modal id="borrow-detail-{{ $log->id }}" :title="'DETAIL PENARIKAN: '.$boxNumber">
-    <div class="stack">
+<x-modal id="borrow-detail-{{ $log->id }}" :title="'DETAIL PENARIKAN: '.$boxNumber" class="modal--lg">
+    <div class="stack modal-cols">
         <div class="cluster">
             <span class="badge badge--{{ $tone }}">{{ $label }}</span>
             @if ($rejections->isNotEmpty())<span class="badge badge--danger" title="Box ini memiliki riwayat penolakan sebelumnya">Pernah Ditolak</span>@endif
@@ -93,7 +93,7 @@
 
 @if (in_array($log->status, \App\Services\BorrowingList::ACTIVE, true))
     @can('process', $log)
-        <x-modal id="borrow-dispatch-{{ $log->id }}" title="PENGELUARAN BERKAS FISIK GUDANG">
+        <x-modal id="borrow-dispatch-{{ $log->id }}" title="PENGELUARAN BERKAS FISIK GUDANG" class="modal--lg">
             <form method="POST" action="{{ route('borrowings.dispatch', $log) }}" enctype="multipart/form-data" class="stack">
                 @csrf
                 <p class="text-sm text-muted">Validasi pemeriksaan dokumen pengajuan & serah terima fisik box arsip</p>
@@ -104,6 +104,11 @@
                         <div><dt>Judul Berkas Arsip</dt><dd>{{ $title }}</dd></div>
                         <div><dt>Pemohon Penarikan</dt><dd>{{ ($log->borrower_name ?? $log->borrower->name ?? 'User').' ('.$deptCode.')' }}</dd></div>
                     </dl>
+                    <br>
+                <x-field label="Upload Scan Bukti Tanda Terima Fisik (Opsional)" :for="'scan_approval_borrow_'.$log->id" error="scan_approval_borrow"
+                    hint="Bagian ini hanya diisi jika ada berkas tanda terima fisik terpisah dengan tanda tangan basah saat penyerahan box.">
+                    <x-file-input name="scan_approval_borrow" :id="'scan_approval_borrow_'.$log->id" accept=".pdf,.jpg,.jpeg,.png" />
+                </x-field>
                 </x-card>
                 <x-card title="Pemeriksaan Dokumen Pengajuan">
                     @if ($files === [])
@@ -120,13 +125,8 @@
                         </div>
                     </div>
                 </x-card>
-                <x-field label="Upload Scan Bukti Tanda Terima Fisik (Opsional)" :for="'scan_approval_borrow_'.$log->id" error="scan_approval_borrow"
-                    hint="Bagian ini hanya diisi jika ada berkas tanda terima fisik terpisah dengan tanda tangan basah saat penyerahan box.">
-                    <x-file-input name="scan_approval_borrow" :id="'scan_approval_borrow_'.$log->id" accept=".pdf,.jpg,.jpeg,.png" />
-                </x-field>
-                <div class="cluster">
+                <div class="modal__footer">
                     <x-button class="tone--danger" data-modal-open="borrow-reject-{{ $log->id }}">Tolak Pengajuan</x-button>
-                    <span class="topbar__spacer"></span>
                     <x-button data-modal-close>Batal</x-button>
                     <x-button type="submit" variant="primary">Keluarkan Arsip</x-button>
                 </div>
@@ -137,19 +137,18 @@
             <form method="POST" action="{{ route('borrowings.reject', $log) }}" class="stack">
                 @csrf
                 <p class="text-sm text-muted">Batalkan permohonan penarikan berkas dengan alasan resmi</p>
-                <dl class="kv">
+                <dl class="meta-grid">
                     <div><dt>No. Box Arsip:</dt><dd class="mono">{{ $boxNumber }}</dd></div>
                     <div><dt>Judul Berkas:</dt><dd>{{ $title }}</dd></div>
                     <div><dt>Pemohon:</dt><dd>{{ ($log->borrower_name ?? $log->borrower->name ?? 'User').' ('.$deptCode.')' }}</dd></div>
                 </dl>
-                <x-field label="Alasan Penolakan" :for="'reason_'.$log->id" required error="reason"
+                <x-field label="Alasan Penolakan" :for="'reason_'.$log->id" class="is-wide" required error="reason"
                     hint="Jelaskan alasan penolakan secara jelas agar pemohon dapat memperbaiki dokumen formulir atau prosedur permohonan.">
                     <x-textarea name="reason" :id="'reason_'.$log->id" rows="3" required maxlength="500"
                         placeholder="Contoh: Dokumen formulir permohonan belum ditandatangani Kepala Departemen, atau berkas pengajuan tidak lengkap..." />
                 </x-field>
                 <div class="notice notice--danger"><div class="notice__body text-sm">Status pengajuan akan diubah menjadi <strong>Ditolak</strong> dan tercatat di jejak audit aktivitas sistem.</div></div>
-                <div class="cluster">
-                    <span class="topbar__spacer"></span>
+                <div class="modal__footer">
                     <x-button data-modal-close>Batal</x-button>
                     <x-button type="submit" variant="danger">Konfirmasi Tolak Pengajuan</x-button>
                 </div>

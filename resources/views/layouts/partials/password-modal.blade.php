@@ -7,7 +7,7 @@
     @unless ($passwordErrors)<template data-modal-lazy>@endunless
     <form method="POST" action="{{ route('profile.change_password') }}" class="stack" id="password-form">
         @csrf
-        <x-field label="PASSWORD SAAT INI" for="current_password" required error="current_password" bag="changePassword">
+        <x-field label="PASSWORD SAAT INI" for="current_password" class="is-wide" required error="current_password" bag="changePassword">
             <x-password-input name="current_password" required autofocus autocomplete="current-password" placeholder="Masukkan password Anda saat ini" />
         </x-field>
         <x-field label="PASSWORD BARU (Min. 6 Karakter)" for="password" required error="password" bag="changePassword">

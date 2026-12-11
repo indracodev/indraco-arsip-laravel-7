@@ -1,7 +1,7 @@
 {{-- "Eksekusi Pemusnahan & Penerbitan BAP Resmi" (Laravel 7 destruction_modals:1-147) for one approved proposal ($log);
      $approval = index of the department's approval letter in the page viewer. --}}
 @php($archive = $log->archive)
-<x-modal :id="'dest-complete-'.$log->id" title="Eksekusi Pemusnahan & Penerbitan BAP Resmi">
+<x-modal :id="'dest-complete-'.$log->id" title="Eksekusi Pemusnahan & Penerbitan BAP Resmi" class="modal--lg">
     <form method="POST" action="{{ route('destructions.complete', $log) }}" enctype="multipart/form-data" class="stack">
         @csrf
         <p class="text-sm text-muted">Tahap 3: Gudang mengeksekusi fisik pemusnahan berkas, menerbitkan nomor BAP resmi, dan mengosongkan rak.</p>
@@ -38,8 +38,7 @@
         <div class="notice notice--warning">
             <div class="notice__body text-sm"><strong>PERHATIAN:</strong> Pengesahan ini akan mengubah status arsip menjadi <strong>Telah Dimusnahkan</strong>, mengosongkan slot rak penyimpanan gudang, dan mengaktifkan cetak BAP resmi.</div>
         </div>
-        <div class="cluster">
-            <span class="topbar__spacer"></span>
+        <div class="modal__footer">
             <x-button data-modal-close>Batal</x-button>
             <x-button type="submit" variant="primary"><x-icon name="check" />Sahkan Pemusnahan & Terbitkan BAP</x-button>
         </div>

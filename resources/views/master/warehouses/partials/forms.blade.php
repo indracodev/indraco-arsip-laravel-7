@@ -12,7 +12,7 @@
         <x-field label="NAMA GUDANG" for="wh-name" required error="name">
             <x-input name="name" id="wh-name" x-model="whForm.name" required maxlength="100" placeholder="Gudang Depo Gedangan Blok C" />
         </x-field>
-        <x-field label="ALAMAT LOKASI GUDANG" for="wh-address" error="address">
+        <x-field label="ALAMAT LOKASI GUDANG" for="wh-address" class="is-wide" error="address">
             <x-textarea name="address" id="wh-address" x-model="whForm.address" rows="2" placeholder="Kawasan Industri Indraco..." />
         </x-field>
         <div class="modal__footer">
@@ -36,14 +36,12 @@
                 </template>
             </select>
         </x-field>
-        <div class="form-grid form-grid--2">
-            <x-field label="KODE RAK" for="loc-rack" required error="rack_code">
-                <x-input name="rack_code" id="loc-rack" x-model="locForm.rack_code" required maxlength="50" placeholder="RAK-A3" />
-            </x-field>
-            <x-field label="KODE BARIS/SHELF" for="loc-shelf" required error="shelf_code">
-                <x-input name="shelf_code" id="loc-shelf" x-model="locForm.shelf_code" required maxlength="50" placeholder="BARIS-01" />
-            </x-field>
-        </div>
+        <x-field label="KODE RAK" for="loc-rack" required error="rack_code">
+            <x-input name="rack_code" id="loc-rack" x-model="locForm.rack_code" required maxlength="50" placeholder="RAK-A3" />
+        </x-field>
+        <x-field label="KODE BARIS/SHELF" for="loc-shelf" required error="shelf_code">
+            <x-input name="shelf_code" id="loc-shelf" x-model="locForm.shelf_code" required maxlength="50" placeholder="BARIS-01" />
+        </x-field>
         <x-field label="KAPASITAS MAKSIMAL BOX" for="loc-capacity" required error="box_capacity">
             <x-input name="box_capacity" id="loc-capacity" type="number" x-model="locForm.box_capacity" min="1" ::max="locForm.id ? 5000 : 1000" required />
         </x-field>

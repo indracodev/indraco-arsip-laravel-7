@@ -1,3 +1,2 @@
 /* Master pages: wide modals (<x-modal data-wide>) for the department manager, drill-down and import preview. */
-.modal[data-wide] { padding-top: 5vh; }
-.modal[data-wide] .modal__dialog { max-width: 64rem; }
+.modal[data-wide] > .modal__dialog { max-width: min(80rem, 96vw); }

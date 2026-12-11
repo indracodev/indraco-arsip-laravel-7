@@ -174,7 +174,6 @@
 .timeline > li { padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-left: 4px solid var(--color-border-strong); border-radius: var(--radius); background: var(--color-surface-alt); }
 .timeline > .is-danger { border-left-color: var(--color-danger); }
 .timeline > .is-success { border-left-color: var(--color-success); }
-#file-viewer { padding-top: var(--space-6); }
 #file-viewer .modal__dialog { max-width: min(80rem, 96vw); }
 /* <x-file-viewer>: PDFs scroll inside the stage; images pan with the pointer (archive-show.js). */
 #file-viewer .modal__dialog:fullscreen { max-width: none; width: 100vw; height: 100vh; border-radius: 0; }
@@ -183,7 +182,7 @@
 .file-viewer img { transform-origin: center; cursor: grab; user-select: none; }
 .file-viewer img:active { cursor: grabbing; }
 .file-viewer canvas { margin: auto; background: #fff; }
-.file-viewer { display: flex; align-items: center; justify-content: center; height: 70vh; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface-alt); overflow: auto; }
+.file-viewer { display: flex; align-items: center; justify-content: center; height: max(16rem, calc(100vh - 20rem)); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface-alt); overflow: auto; }
 .file-viewer iframe { width: 100%; height: 100%; border: 0; }
 .file-viewer img { max-height: 100%; max-width: 100%; margin: auto; }
 
@@ -297,8 +296,7 @@ button.input-group__addon:hover { background: var(--color-hover); color: var(--c
 
 /* master.css */
 /* Master pages: wide modals (<x-modal data-wide>) for the department manager, drill-down and import preview. */
-.modal[data-wide] { padding-top: 5vh; }
-.modal[data-wide] .modal__dialog { max-width: 64rem; }
+.modal[data-wide] > .modal__dialog { max-width: min(80rem, 96vw); }
 
 /* modal.css */
 /* <x-modal>, <x-confirm-modal>: one overlay, no blur. Shown by removing [hidden]. */
@@ -309,33 +307,51 @@ button.input-group__addon:hover { background: var(--color-hover); color: var(--c
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding: 10vh var(--space-4) var(--space-4);
+    padding: var(--space-4);
     background: var(--color-overlay);
     overflow-y: auto;
 }
 .modal__dialog {
+    display: flex;
+    flex-direction: column;
     width: 100%;
-    max-width: 32rem;
+    max-width: 48rem;
+    max-height: 100%;
+    margin: auto;
     background: var(--color-surface);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-modal);
 }
-.modal__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4) 0; }
+.modal__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); }
 .modal__title { font-size: var(--text-lg); font-weight: var(--weight-bold); }
-.modal__body { padding: var(--space-4); }
-.modal__footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); padding: 0 var(--space-4) var(--space-4); }
+/* The dialog never grows past the screen: header and footer stay, only the body scrolls. */
+.modal__body { flex: 0 1 auto; min-height: 0; padding: var(--space-4); overflow-y: auto; }
+.modal__footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); background: var(--color-surface); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
 .modal__icon { display: flex; align-items: center; justify-content: center; width: 2.2857rem; height: 2.2857rem; border-radius: var(--radius-pill); flex: none; }
 .modal--danger .modal__icon { background: var(--color-danger-soft); color: var(--color-danger); }
 .modal--warning .modal__icon { background: var(--color-warning-soft); color: var(--color-warning); }
 .modal--success .modal__icon { background: var(--color-success-soft); color: var(--color-success); }
 .modal--info .modal__icon { background: var(--color-info-soft); color: var(--color-info); }
 .modal__message { white-space: pre-line; color: var(--color-text-muted); }
-.modal--wide .modal__dialog { max-width: 48rem; }
+/* Buttons inside the form: pinned to the bottom edge of the scrolling body. */
+.modal__body > form > .modal__footer { position: sticky; bottom: calc(-1 * var(--space-4)); z-index: 1; margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4)); }
+.modal__footer > .tone--danger { margin-right: auto; }
+/* Forms (and .modal-cols) lay fields and cards side by side; everything else and .is-wide spans the row. */
+.bp-md .modal__body > form.stack, .bp-md .modal-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bp-md .modal__body > form.stack > :not(.field):not(.card), .bp-md .modal-cols > :not(.field):not(.card), .bp-md .modal__body .is-wide { grid-column: 1 / -1; }
+.modal__body .card__header { padding: var(--space-2) var(--space-3); }
+.modal__body .card__body { padding: var(--space-3); }
+.modal__body .card .meta-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+.modal-cols .card .file-list, form.stack .card .file-list { grid-template-columns: minmax(0, 1fr); }
+.modal-cols .cluster > .notice__body { flex-basis: 100%; }
+.modal-cols { gap: var(--space-3); }
+#confirm-modal > .modal__dialog { max-width: 32rem; }
+.modal--wide > .modal__dialog { max-width: 64rem; }
 /* Form Pengajuan preview: A4 paper + edit panel in a frame (archives/form.blade.php). */
 .modal--print .modal__dialog { max-width: min(80rem, 96vw); }
-.print-frame { display: block; width: 100%; height: 78vh; border: 0; border-radius: var(--radius); background: var(--color-paper); }
-.modal--lg .modal__dialog,
-#archive-import-modal .modal__dialog { max-width: 64rem; }
+.print-frame { display: block; width: 100%; height: calc(100vh - 9rem); border: 0; border-radius: var(--radius); background: var(--color-paper); }
+.modal--lg > .modal__dialog,
+#archive-import-modal > .modal__dialog { max-width: min(80rem, 96vw); }
 .modal-open { overflow: hidden; }
 
 /* notify.css */

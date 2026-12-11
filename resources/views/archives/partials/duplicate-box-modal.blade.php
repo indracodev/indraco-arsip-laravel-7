@@ -14,7 +14,7 @@
             <input type="radio" value="selected_items" x-model="duplicate.mode">
             <span><strong>Pilih Berkas Dokumen Tertentu</strong><br><span class="text-sm text-muted">Pilih checklist berkas mana saja yang ingin disertakan ke box baru.</span></span>
         </label>
-        <div class="stack" x-show="duplicate.mode === 'selected_items'">
+        <div class="form-grid form-grid--2" x-show="duplicate.mode === 'selected_items'">
             <template x-for="(it, idx) in (boxes[duplicate.source] ? boxes[duplicate.source].items : [])" :key="it.id">
                 <label class="checkbox">
                     <input type="checkbox" :value="it.id" x-model.number="duplicate.selected">

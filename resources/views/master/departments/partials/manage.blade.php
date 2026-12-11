@@ -28,7 +28,7 @@
     <x-modal id="pic-password" title="Ganti Password PIC">
         <form class="stack" @submit.prevent="savePassword()" data-no-lock>
             <p class="text-sm" x-text="passwordUser ? passwordUser.name + ' (' + passwordUser.email + ')' : ''"></p>
-            <x-field label="PASSWORD BARU" for="pic-new-password" required hint="Minimal 6 karakter">
+            <x-field label="PASSWORD BARU" for="pic-new-password" class="is-wide" required hint="Minimal 6 karakter">
                 <x-input name="pic_new_password" id="pic-new-password" type="password" x-model="newPassword" minlength="6" required autocomplete="new-password" />
             </x-field>
             <div class="modal__footer">
@@ -41,7 +41,7 @@
     <x-modal id="master-edit" title="Edit Master Dokumen">
         <form class="stack" @submit.prevent="updateMaster()" data-no-lock>
             <template x-if="editing">
-                <div class="stack">
+                <div class="stack modal-cols">
                     <x-field label="NAMA DOKUMEN / BERKAS ARSIP" for="master-edit-name" required>
                         <x-input name="edit_name" id="master-edit-name" x-model="editing.name" required maxlength="255" />
                     </x-field>

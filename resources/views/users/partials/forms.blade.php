@@ -42,7 +42,7 @@
             <p class="text-sm text-muted" x-text="resetUser ? resetUser.email + ' (' + resetUser.role + ')' : ''"></p>
         </div>
         <p class="field__label">Atur Password Baru</p>
-        <x-field label="PASSWORD BARU USER" for="reset-password" required hint="Min. 6 Karakter">
+        <x-field label="PASSWORD BARU USER" for="reset-password" class="is-wide" required hint="Min. 6 Karakter">
             <div class="input-group">
                 <input :type="showReset ? 'text' : 'password'" name="password" id="reset-password" class="control" x-model="resetValue" required minlength="6" autocomplete="new-password">
                 <x-button class="input-group__addon btn--icon" @click="showReset = !showReset" tabindex="-1" ::aria-label="showReset ? 'Sembunyikan password' : 'Tampilkan password'"><x-icon name="eye" /></x-button>

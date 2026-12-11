@@ -3,7 +3,7 @@
 @php($showFiles = $archive->status === 'pending_verification' || ($files !== [] && $archive->status !== 'approved_booked'))
 <div data-quick-open="quick-archive">
     <x-modal id="quick-archive" :title="'AKSI GUDANG: '.($archive->box_number ?: $archive->title)" class="modal--wide">
-        <div class="stack">
+        <div @class(['stack', 'modal-cols' => $archive->status !== 'approved_booked'])>
             @if ($archive->status === 'pending_verification')
                 {{-- Laravel 7 verify_modal: who / what / attachments first, then approve or reject. --}}
                 <dl class="meta-grid">

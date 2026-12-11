@@ -13,7 +13,7 @@
         <x-field label="NAMA DEPARTEMEN" for="dept-name" required error="name">
             <x-input name="name" id="dept-name" x-model="deptForm.name" required maxlength="100" placeholder="Keuangan & Akuntansi (FAT)" />
         </x-field>
-        <x-field label="DESKRIPSI / RUANG LINGKUP" for="dept-description" error="description">
+        <x-field label="DESKRIPSI / RUANG LINGKUP" for="dept-description" class="is-wide" error="description">
             <x-textarea name="description" id="dept-description" x-model="deptForm.description" rows="2" placeholder="Uraian ruang lingkup dokumen & divisi..." />
         </x-field>
         <div class="modal__footer">

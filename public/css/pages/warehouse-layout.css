@@ -79,9 +79,10 @@
 .wl-depts label { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-sm); }
 .wl-rooms button { display: flex; width: 100%; justify-content: space-between; gap: var(--space-2); }
 
-#wl-rack .modal__dialog, #quick-archive > .modal__dialog { max-width: 72rem; }
+#wl-rack .modal__dialog, #quick-archive > .modal__dialog { max-width: min(84rem, 96vw); }
 .wl-rack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .bp-lg .wl-rack { grid-template-columns: minmax(0, 1fr) 20rem; }
+.bp-lg .wl-slot { position: sticky; top: 0; align-self: start; }
 .wl-slot-search { flex: 1 1 14rem; width: auto; }
 .wl-levels { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .wl-level { padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius); }

@@ -2,11 +2,11 @@
 <x-modal id="wl-batch-resize" title="Ubah Ukuran Massal (W & H)">
     <form class="stack" id="wl-batch-resize-form" data-no-lock>
         <p class="text-sm">Ubah ukuran serentak untuk <strong data-f="batch-count"></strong>:</p>
-        <div class="form-grid--2">
+        <div class="form-grid form-grid--2">
             <x-field label="Lebar Baru (W px)" for="wl-br-w" required><input class="control" id="wl-br-w" name="canvas_width" type="number" min="20" max="800" required></x-field>
             <x-field label="Tinggi Baru (H px)" for="wl-br-h" required><input class="control" id="wl-br-h" name="canvas_height" type="number" min="20" max="800" required></x-field>
         </div>
-        <x-field label="Preset Ukuran:">
+        <x-field label="Preset Ukuran:" class="is-wide">
             <div class="cluster">
                 <x-button size="sm" data-size="25x140">25x140 (V-Std)</x-button>
                 <x-button size="sm" data-size="140x25">140x25 (H-Std)</x-button>
@@ -25,7 +25,7 @@
     <x-modal id="wl-batch-dept" title="Set Alokasi Departemen Massal">
         <form class="stack" id="wl-batch-dept-form" data-no-lock>
             <p class="text-sm">Ubah alokasi departemen secara serentak untuk <strong data-f="batch-count"></strong>:</p>
-            <x-field label="Pilih Satu atau Lebih Departemen yang Diizinkan:">
+            <x-field label="Pilih Satu atau Lebih Departemen yang Diizinkan:" class="is-wide">
                 <div class="wl-depts" data-depts="batch"></div>
                 <span class="text-sm">Terpilih: <strong data-f="batch-dept-count"></strong> <button type="button" class="btn btn--sm" data-act="batch-dept-reset">Reset ke Bebas</button></span>
             </x-field>

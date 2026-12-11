@@ -27,11 +27,10 @@
                 @csrf
                 <input type="hidden" name="action" value="reject">
                 @isset($quick)<input type="hidden" name="redirect_to" value="back">@endisset
-                <x-field label="Alasan / Catatan Penolakan" for="rejection_note" required error="rejection_note">
+                <x-field label="Alasan / Catatan Penolakan" for="rejection_note" class="is-wide" required error="rejection_note">
                     <x-textarea name="rejection_note" rows="3" required maxlength="1000" placeholder="Tuliskan alasan penolakan secara jelas..." :value="old('rejection_note')" />
                 </x-field>
-                <div class="cluster">
-                    <span class="topbar__spacer"></span>
+                <div class="modal__footer">
                     <x-button data-modal-close>Batal</x-button>
                     <x-button type="submit" variant="danger">Kirim Penolakan</x-button>
                 </div>
@@ -79,16 +78,18 @@
             </div>
         </x-card>
 
-        <x-modal id="status-change" title="Super Admin: Ubah Status Workflow" :data-open-on-load="$errors->hasAny(['target_status', 'reason', 'box_number', 'scan_input_form', 'file_path', 'scan_approval_input']) ? 'true' : null">
+        <x-modal id="status-change" title="Super Admin: Ubah Status Workflow" class="modal--wide" :data-open-on-load="$errors->hasAny(['target_status', 'reason', 'box_number', 'scan_input_form', 'file_path', 'scan_approval_input']) ? 'true' : null">
             <form method="POST" action="{{ route('archives.superadmin_status', $archive) }}" enctype="multipart/form-data" class="stack" x-data="{ target: @js($target) }">
                 @csrf
-                <dl class="kv">
+                <dl class="meta-grid">
                     <div><dt>No. Box Arsip</dt><dd class="mono">{{ $archive->box_number ?: 'Pending' }}</dd></div>
                     <div><dt>Departemen</dt><dd>{{ $archive->department->name ?? 'Dept' }}</dd></div>
                     <div><dt>Judul Dokumen</dt><dd>{{ $archive->title }}</dd></div>
+                    <div><dt>Lokasi Fisik</dt><dd>{{ $archive->displayLocation() }}</dd></div>
                 </dl>
-                <fieldset class="field">
+                <fieldset class="field is-wide">
                     <legend class="field__label">Pilih Status Baru <span class="field__required" aria-hidden="true">*</span></legend>
+                    <div class="meta-grid">
                     @foreach ([
                         'draft' => ['Draft (Kembalikan ke Draft)', 'Wajib isi alasan. PIC Dept dapat merevisi. Slot rak dibebaskan.'],
                         'pending_verification' => ['Antrean Verifikasi', 'Menunggu verifikasi PIC Gudang. Lengkapi berkas persyaratan.'],
@@ -99,11 +100,12 @@
                             <span><strong>{{ $label }}</strong><br><span class="text-sm text-muted">{{ $help }}</span></span>
                         </label>
                     @endforeach
+                    </div>
                     <p class="text-sm text-muted">Keluar (Out) diproses lewat Penarikan Berkas; Antrean Pemusnahan / Dimusnahkan lewat menu Pemusnahan.</p>
                     @error('target_status')<span class="field__error" role="alert">{{ $message }}</span>@enderror
                 </fieldset>
 
-                <div class="stack" x-show="target === 'pending_verification'">
+                <div class="stack modal-cols" x-show="target === 'pending_verification'">
                     <x-field label="1. Scan Formulir Input Fisik" for="sa_scan_input_form" optional :hint="$archive->scan_input_form ? 'Sudah ada berkas; unggah untuk mengganti.' : 'Belum ada berkas.'" error="scan_input_form">
                         <x-file-input name="scan_input_form" id="sa_scan_input_form" accept=".pdf,.jpg,.jpeg,.png" x-bind:disabled="target !== 'pending_verification'" />
                     </x-field>
@@ -112,25 +114,21 @@
                     </x-field>
                 </div>
 
-                <div class="stack" x-show="target === 'in_warehouse'">
-                    <div class="meta-grid">
+                <div class="stack modal-cols" x-show="target === 'in_warehouse'">
                         <x-field label="No. Box Arsip" for="sa_box_number" error="box_number">
                             <x-input name="box_number" id="sa_box_number" maxlength="100" placeholder="Auto Generate Box Code" :value="old('box_number', $archive->box_number)" x-bind:disabled="target !== 'in_warehouse'" />
                         </x-field>
-                        <div class="field"><span class="field__label">Lokasi Fisik</span><p>{{ $archive->displayLocation() }}</p></div>
-                    </div>
                     <x-field label="Upload Berkas Serah Terima Masuk Gudang" for="sa_scan_approval_input" optional hint="PDF/JPG Maks. 500 KB" error="scan_approval_input">
                         <x-file-input name="scan_approval_input" id="sa_scan_approval_input" accept=".pdf,.jpg,.jpeg,.png" x-bind:disabled="target !== 'in_warehouse'" />
                     </x-field>
                 </div>
 
-                <x-field label="Alasan / Keterangan" for="sa_reason" error="reason"
+                <x-field label="Alasan / Keterangan" for="sa_reason" class="is-wide" error="reason"
                     hint="Wajib diisi saat mengembalikan ke Draft (dikirim ke PIC sebagai catatan revisi).">
                     <x-textarea name="reason" id="sa_reason" rows="2" maxlength="1000" :value="old('reason')" x-bind:required="target === 'draft' && {{ $archive->status !== 'draft' ? 'true' : 'false' }}"
                         placeholder="Tuliskan alasan / catatan perubahan status..." />
                 </x-field>
-                <div class="cluster">
-                    <span class="topbar__spacer"></span>
+                <div class="modal__footer">
                     <x-button data-modal-close>Batal</x-button>
                     <x-button type="submit" variant="primary">Simpan Perubahan Status</x-button>
                 </div>

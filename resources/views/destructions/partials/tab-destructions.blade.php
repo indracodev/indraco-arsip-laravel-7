@@ -98,12 +98,11 @@
                         <div><dt>NO. BAP</dt><dd class="mono">{{ $log->bap_number }}</dd></div>
                         <div><dt>BERKAS ARSIP</dt><dd>{{ $log->archive->title }}</dd></div>
                     </dl>
-                    <x-field label="Pilih Berkas Scan BAP Resmi Bertandatangan" :for="'post_certificate_file_'.$log->id" required error="certificate_file"
+                    <x-field label="Pilih Berkas Scan BAP Resmi Bertandatangan" :for="'post_certificate_file_'.$log->id" class="is-wide" required error="certificate_file"
                         hint="Scan surat berita acara fisik bertandatangan (Format: PDF, JPG, PNG Maks. 500 KB).">
                         <x-file-input name="certificate_file" :id="'post_certificate_file_'.$log->id" accept=".pdf,.jpg,.jpeg,.png" badge="WAJIB" required />
                     </x-field>
-                    <div class="cluster">
-                        <span class="topbar__spacer"></span>
+                    <div class="modal__footer">
                         <x-button data-modal-close>Batal</x-button>
                         <x-button type="submit" variant="primary"><x-icon name="check" />Simpan & Upload BAP</x-button>
                     </div>
