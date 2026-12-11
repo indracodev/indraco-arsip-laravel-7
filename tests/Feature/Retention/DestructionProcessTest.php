@@ -46,6 +46,20 @@ class DestructionProcessTest extends TestCase
         $this->assertSame(["Pemusnahan berkas fisik 'HCS-01' (Box: IND/HCS-01) selesai dieksekusi dengan No. BAP BAP/IND/2026/00001.", 'BAP/IND/2026/00001'], [$activity->description, $activity->reference_id]);
     }
 
+    public function test_warehouse_sees_the_department_letter_before_executing(): void
+    {
+        $box = $this->expiringBox($this->hcs, 'HCS-01');
+        DB::table('archives')->where('id', $box)->update(['scan_input_form' => 'archive_scans/a.pdf']);
+        $this->actingAs($this->gudang)->get('/destructions?tab=h30')->assertOk()->assertSee("/archives/{$box}/files-quick", false);
+
+        $log = $this->proposed([$box]);
+        $this->actingAs($this->gudang)->post("/destructions/{$log}/approve");
+        $this->get('/destructions?tab=destructions')->assertOk()->assertSee('Lihat Surat Usulan')->assertSee('"group":'.$log, false);
+
+        DB::table('destruction_logs')->where('id', $log)->update(['approval_file' => null, 'scan_approval_destruction' => null]);
+        $this->get('/destructions?tab=destructions')->assertOk()->assertDontSee('Lihat Surat Usulan')->assertSee('tidak dilampirkan pada pengajuan ini');
+    }
+
     public function test_source_status_is_checked(): void
     {
         $box = $this->expiringBox($this->hcs, 'HCS-01');

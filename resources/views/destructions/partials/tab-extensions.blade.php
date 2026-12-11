@@ -24,7 +24,7 @@
                     $archive = $ext->archive;
                     [$label, $tone] = \App\Services\RetentionList::EXTENSION[$ext->approval_status] ?? ['Unknown', 'neutral'];
                     $duration = '+'.\App\Services\RetentionCalculator::durationLabel($ext->additional_months);
-                    $file = $fileIndex(\App\Services\RetentionList::file('Form Perpanjangan - '.($archive->box_number ?: $archive->title), 'extension', $ext->id, 'scan_extension_form', $ext->scan_extension_form));
+                    $file = $fileIndex(\App\Services\RetentionList::file('Form Perpanjangan - '.($archive->box_number ?: $archive->title), 'extension', $ext->id, 'scan_extension_form', $ext->scan_extension_form), $ext->id);
                 @endphp
                 <tr class="table__row--{{ $tone }}" data-search="{{ mb_strtolower($archive->box_number.' '.$archive->title.' '.($ext->proposed_by_name ?? $ext->proposedBy->name ?? '').' '.$ext->extension_reason) }}">
                     <td data-label="NO. BOX ARSIP" class="table__nowrap mono">{{ $archive->box_number ?: $ext->archive_id }}</td>

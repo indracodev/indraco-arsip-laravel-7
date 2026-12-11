@@ -22,7 +22,7 @@ final class WarehouseLayoutSlots
     {
         WarehouseLayout::ensureSlots($rack);
 
-        return $rack->slots()->with(['archive' => fn ($q) => $q->with(['department:id,code,name', 'subDepartment:id,code,name'])])->get()
+        return $rack->slots()->with(['archive' => fn ($q) => $q->with(['department:id,code,name', 'subDepartment:id,code,name', 'borrowingLogs'])])->get()
             ->map(function (WarehouseRackSlot $slot): array {
                 $archive = $slot->archive && in_array($slot->archive->status, WarehouseLayout::ACTIVE, true) ? $slot->archive : null;
                 $expiry = $archive ? WarehouseLayout::expiryState($archive->retention_expiry_date) : null;
@@ -104,6 +104,7 @@ final class WarehouseLayoutSlots
             'department' => $archive->department->code ?? 'Dept',
             'department_name' => $archive->department->name ?? '',
             'sub_department' => $archive->subDepartment ? $archive->subDepartment->code.' - '.$archive->subDepartment->name : null,
+            'files' => $archive->fileCount(),
             'can_label' => in_array($archive->status, self::LABEL_STATUSES, true),
         ];
     }

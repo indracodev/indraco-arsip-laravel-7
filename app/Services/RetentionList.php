@@ -102,7 +102,7 @@ final class RetentionList
     public function expiring(User $user, string $search = '', string $sort = '', bool $desc = false): LengthAwarePaginator
     {
         $direction = $desc ? 'desc' : 'asc';
-        $query = $this->due($user)->with(['department', 'location.warehouse', 'rackSlot'])
+        $query = $this->due($user)->with(['department', 'location.warehouse', 'rackSlot', 'borrowingLogs'])
             ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('box_number', 'like', "%{$search}%")
                 ->orWhere('title', 'like', "%{$search}%")->orWhereHas('department', fn (Builder $d) => $d->where('code', 'like', "%{$search}%"))));
         if (in_array($sort, ['box_number', 'title'], true)) {

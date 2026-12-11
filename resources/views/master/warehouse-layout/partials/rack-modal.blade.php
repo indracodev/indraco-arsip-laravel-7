@@ -42,6 +42,7 @@
                     <p class="notice notice--danger text-sm" data-slot="expired" hidden><strong>Masa Simpan Kedaluwarsa</strong> Arsip pada box ini telah melewati masa retensi dan dapat diproses untuk pemusnahan.</p>
                     <div class="stack" data-slot="filled" hidden>
                         <a class="btn btn--sm" data-f="slot-link" href="#">Buka Detail Halaman Arsip</a>
+                        <x-button size="sm" data-f="slot-files" title="Lihat lampiran / scan box ini"></x-button>
                         <a class="btn btn--sm" data-f="slot-label" href="#" data-print-modal>Cetak Label Box Form A5 (TB 30g)</a>
                         <x-button size="sm" variant="danger" data-act="slot-release">Kosongkan / Lepas Box Dari Slot Ini</x-button>
                     </div>

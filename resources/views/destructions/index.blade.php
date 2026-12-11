@@ -22,11 +22,11 @@
         ];
         // One viewer for the page (#file-viewer): every file in one list, buttons point at an index.
         $allFiles = [];
-        $fileIndex = function (?array $file) use (&$allFiles): ?int {
+        $fileIndex = function (?array $file, int $group) use (&$allFiles): ?int {
             if ($file === null) {
                 return null;
             }
-            $allFiles[] = $file;
+            $allFiles[] = $file + ['group' => $group]; // ◀ ▶ of the viewer stays in this row
 
             return count($allFiles) - 1;
         };

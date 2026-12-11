@@ -34,7 +34,7 @@
                 @forelse ($rows as $row)
                     @php
                         $archive = $row['archive'];
-                        $file = $fileIndex(\App\Services\RetentionList::file('Lampiran Digital - '.$archive->title, 'archive', $archive->id, 'file_path', $archive->file_path));
+                        $files = $archive->fileCount();
                     @endphp
                     <tr @class(['table__row--danger' => $row['expired'], 'table__row--warning' => ! $row['expired']])
                         data-search="{{ mb_strtolower($archive->box_number.' '.$archive->title.' '.($archive->department->code ?? '')) }}">
@@ -44,8 +44,8 @@
                         <td data-label="NO. BOX ARSIP" class="table__nowrap mono">{{ $archive->box_number ?: '-' }}</td>
                         <td data-label="JUDUL BERKAS & DEPT" class="table__wide">
                             <a class="table__title" href="{{ route('archives.show', ['archive' => $archive, 'from' => 'destructions']) }}">{{ $archive->title }}</a>
-                            @if ($file !== null)
-                                <x-button size="sm" class="btn--icon" data-modal-open="file-viewer" data-file-index="{{ $file }}" title="Pratinjau Berkas Digital"><x-icon name="eye" /></x-button>
+                            @if ($files > 0)
+                                <x-button size="sm" class="btn--icon" :data-quick="route('archives.files_quick', $archive)" title="Lihat lampiran ({{ $files }} berkas)" aria-label="Lihat lampiran {{ $archive->title }}"><x-icon name="eye" /></x-button>
                             @endif
                             <div class="table__meta">{{ $archive->department->code ?? 'Dept' }} • Periode: {{ $archive->period_text ?: ($archive->periode_doc ?: '-') }}</div>
                         </td>

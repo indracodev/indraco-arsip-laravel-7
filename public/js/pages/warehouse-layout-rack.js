@@ -90,6 +90,9 @@
             $('slot-link').href = WL.cfg.urls.archive + '/' + a.id + '?from=layout';
             $('slot-label').href = WL.cfg.urls.archive + '/' + a.id + '/print-sticker?format=a5';
             $('slot-label').hidden = !a.can_label;
+            $('slot-files').hidden = !a.files;
+            $('slot-files').textContent = 'Lihat Lampiran (' + a.files + ')';
+            $('slot-files').setAttribute('data-quick', WL.cfg.urls.archive + '/' + a.id + '/files-quick');
             return;
         }
         fillQueue();

@@ -1,4 +1,5 @@
-{{-- "Eksekusi Pemusnahan & Penerbitan BAP Resmi" (Laravel 7 destruction_modals:1-147) for one approved proposal ($log). --}}
+{{-- "Eksekusi Pemusnahan & Penerbitan BAP Resmi" (Laravel 7 destruction_modals:1-147) for one approved proposal ($log);
+     $approval = index of the department's approval letter in the page viewer. --}}
 @php($archive = $log->archive)
 <x-modal :id="'dest-complete-'.$log->id" title="Eksekusi Pemusnahan & Penerbitan BAP Resmi">
     <form method="POST" action="{{ route('destructions.complete', $log) }}" enctype="multipart/form-data" class="stack">
@@ -9,6 +10,14 @@
             <div><dt>BERKAS ARSIP</dt><dd>{{ $archive->title }}</dd></div>
             <div><dt>DEPT</dt><dd>{{ $archive->department->code ?? '-' }}</dd></div>
         </dl>
+        @if ($approval !== null)
+            <div class="cluster">
+                <span class="text-sm">Surat Usulan / Persetujuan PIC Dept:</span>
+                <x-button size="sm" data-modal-open="file-viewer" data-file-index="{{ $approval }}"><x-icon name="eye" />Lihat Surat Usulan</x-button>
+            </div>
+        @else
+            <div class="notice notice--warning"><div class="notice__body text-sm">Surat usulan / persetujuan departemen tidak dilampirkan pada pengajuan ini.</div></div>
+        @endif
 
         <x-field label="NOMOR BERITA ACARA (BAP) RESMI" :for="'bap_number_'.$log->id" required error="bap_number"
             hint="Nomor resmi Berita Acara Pemusnahan yang diterbitkan oleh bagian Gudang / Kearsipan.">

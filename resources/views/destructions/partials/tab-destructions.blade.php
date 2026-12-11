@@ -23,8 +23,9 @@
                     [$label, $tone] = \App\Services\RetentionList::DESTRUCTION[$log->approval_status] ?? ['Pengajuan Pemusnahan', 'warning'];
                     $boxName = $log->bap_number !== \App\Actions\Retention\ProposeDestruction::PENDING_BAP ? $log->bap_number : $archive->title;
                     $approvalField = filled($log->approval_file) ? 'approval_file' : 'scan_approval_destruction';
-                    $approval = $fileIndex(\App\Services\RetentionList::file('Approval Pemusnahan - '.$boxName, 'destruction', $log->id, $approvalField, $log->getAttribute($approvalField)));
-                    $certificate = $fileIndex(\App\Services\RetentionList::file('BAP - '.$boxName, 'destruction', $log->id, 'certificate_file', $log->certificate_file));
+                    $approval = $fileIndex(\App\Services\RetentionList::file('Approval Pemusnahan - '.$boxName, 'destruction', $log->id, $approvalField, $log->getAttribute($approvalField)), $log->id);
+                    $approvalIndex[$log->id] = $approval;
+                    $certificate = $fileIndex(\App\Services\RetentionList::file('BAP - '.$boxName, 'destruction', $log->id, 'certificate_file', $log->certificate_file), $log->id);
                     $executor = $log->proposed_by_name ?? $log->proposedBy->name ?? 'Gudang Specialist';
                     $early = in_array($log->approval_status, ['pending', 'approved'], true) ? app(\App\Services\RetentionCalculator::class)->earlyNote($archive) : null;
                 @endphp
@@ -87,7 +88,7 @@
                 'title' => 'Tolak Pengajuan Pemusnahan', 'hint' => 'Berikan alasan penolakan usulan pemusnahan berkas arsip.', 'placeholder' => 'Jelaskan alasan pengajuan pemusnahan ditolak...'])
         @endif
         @if ($log->approval_status === 'approved')
-            @include('destructions.partials.complete-modal', ['log' => $log])
+            @include('destructions.partials.complete-modal', ['log' => $log, 'approval' => $approvalIndex[$log->id] ?? null])
         @elseif ($log->approval_status === 'completed')
             <x-modal :id="'dest-upload-'.$log->id" title="Upload Berita Acara Pemusnahan (BAP)">
                 <form method="POST" action="{{ route('destructions.upload_bap', $log) }}" enctype="multipart/form-data" class="stack">

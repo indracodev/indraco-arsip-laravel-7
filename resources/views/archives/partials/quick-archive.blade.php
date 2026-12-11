@@ -1,5 +1,6 @@
 {{-- Fragment for public/js/quick-modal.js (QuickActionController@archive): the warehouse panel of the detail
      page in a modal on the catalog / warehouse layout; its forms come back to that page (redirect_to=back). --}}
+@php($showFiles = $archive->status === 'pending_verification' || ($files !== [] && $archive->status !== 'approved_booked'))
 <div data-quick-open="quick-archive">
     <x-modal id="quick-archive" :title="'AKSI GUDANG: '.($archive->box_number ?: $archive->title)" class="modal--wide">
         <div class="stack">
@@ -11,12 +12,14 @@
                     <div><dt>Periode Arsip</dt><dd>{{ $archive->effectivePeriode() }}</dd></div>
                     <div class="is-wide"><dt>Judul Berkas</dt><dd>{{ $archive->title }}</dd></div>
                 </dl>
+            @endif
+            @if ($showFiles)
                 @include('archives.partials.show-files', ['quick' => true])
             @endif
             @include('archives.partials.show-side-gudang', ['quick' => true])
         </div>
     </x-modal>
-    @if ($archive->status === 'pending_verification' && $files !== [])
+    @if ($showFiles && $files !== [])
         <x-file-viewer :files="$files" tabs />
         <script src="{{ \App\Support\Asset::url('js/pages/archive-show.js') }}"></script>
     @endif

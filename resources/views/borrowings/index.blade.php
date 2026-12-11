@@ -21,7 +21,7 @@
         foreach ($borrowings as $log) {
             $fileStart[$log->id] = count($allFiles);
             $fileSets[$log->id] = \App\Services\BorrowingList::files($log);
-            $allFiles = array_merge($allFiles, $fileSets[$log->id]);
+            $allFiles = array_merge($allFiles, array_map(fn (array $file): array => $file + ['group' => $log->id], $fileSets[$log->id])); // group = ◀ ▶ stays in this row
         }
     @endphp
 

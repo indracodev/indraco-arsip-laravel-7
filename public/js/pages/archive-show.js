@@ -11,7 +11,7 @@
     if (window.dmsFileViewer) { window.dmsFileViewer.init(); return; }
     var files = [], blobUrl = null, request = 0, modal = null, pdfjs = null;
     var view = { kind: '', zoom: 1, rot: 0, x: 0, y: 0, pdf: null, page: 1, pages: 1 };
-    var index = 0; /* file shown; ◀ ▶ / arrow keys step through the files of ONE box (viewer with tabs) */
+    var index = 0; /* file shown; ◀ ▶ / arrow keys step through the files of ONE row (same `group`; no group = all files) */
     var TOOLS = [['file-prev', '◀ Lampiran', 'Lampiran Sebelumnya (←)'], ['file', '1 / 1', ''], ['file-next', 'Lampiran ▶', 'Lampiran Berikutnya (→)'],
         ['zoom-out', '−', 'Perkecil (-)'], ['zoom', '100%', ''], ['zoom-in', '+', 'Perbesar (+)'],
         ['rot-left', '⟲ 90°', 'Putar 90° Berlawanan Jarum Jam (Kiri)'], ['rot-right', '⟳ 90°', 'Putar 90° Searah Jarum Jam (Kanan)'],
@@ -118,9 +118,16 @@
         });
     }
 
-    function many() { return files.length > 1 && !!$('[data-file-tabs]'); }
+    function siblings() {
+        var list = [];
+        files.forEach(function (f, i) { if (f.group === files[index].group) { list.push(i); } });
+        return list;
+    }
 
-    function step(by) { if (many()) { show((index + by + files.length) % files.length); } }
+    function step(by) {
+        var list = siblings();
+        if (list.length > 1) { show(list[(list.indexOf(index) + by + list.length) % list.length]); }
+    }
 
     function show(i) {
         var file = files[i];
@@ -134,8 +141,9 @@
         modal.querySelectorAll('[data-file-tabs] [data-file-index]').forEach(function (tab) {
             tab.setAttribute('aria-pressed', String(Number(tab.getAttribute('data-file-index')) === index));
         });
-        ['file-prev', 'file', 'file-next'].forEach(function (k) { $('[data-v="' + k + '"]').hidden = !many(); });
-        $('[data-v="file"]').textContent = (index + 1) + ' / ' + files.length;
+        var list = siblings();
+        ['file-prev', 'file', 'file-next'].forEach(function (k) { $('[data-v="' + k + '"]').hidden = list.length < 2; });
+        $('[data-v="file"]').textContent = (list.indexOf(index) + 1) + ' / ' + list.length;
         apply();
         say('Memuat berkas...');
         fetch(file.data, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
@@ -194,7 +202,7 @@
         if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFull(); }
         if (e.key === '+' || e.key === '=') { act('zoom-in'); }
         if (e.key === '-') { act('zoom-out'); }
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (!files[index]) { return; } e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
     });
 
     function init() {
