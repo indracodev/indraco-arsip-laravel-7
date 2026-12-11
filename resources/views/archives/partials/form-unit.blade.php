@@ -23,7 +23,7 @@
 
         <x-field :label="$isEdit ? 'TGL. PENYERAHAN DOKUMEN' : 'TGL. SERAH TERIMA FISIK KE GUDANG'" for="tgl_penyerahan" required error="tgl_penyerahan"
             hint="Tanggal serah terima box fisik ke Gudang (maksimal hari ini)">
-            <x-input name="tgl_penyerahan" type="date" :max="now()->toDateString()" x-model="tglPenyerahan" required />
+            <x-input name="tgl_penyerahan" type="date" :max="now()->toDateString()" x-model="tglPenyerahan" @blur="syncHandover()" required />
         </x-field>
     </div>
 </x-card>

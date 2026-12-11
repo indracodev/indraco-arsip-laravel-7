@@ -99,7 +99,7 @@ final class SubmitArchiveBoxes
     {
         $boxes = [];
         foreach ($rawBoxes as $box) {
-            $items = $this->builder->items(array_values($box['items'] ?? []), true);
+            $items = $this->builder->items(array_values($box['items'] ?? []), true, $handover);
             if ($items === []) {
                 continue;
             }

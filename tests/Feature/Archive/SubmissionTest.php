@@ -143,6 +143,16 @@ class SubmissionTest extends TestCase
         $this->assertSame(['archive_submitted', 'archive_submitted'], DB::table('system_events')->pluck('event_type')->all());
     }
 
+    public function test_expiry_and_document_months_follow_a_backdated_handover_date(): void
+    {
+        $this->actingAs($this->picHcs)->post('/archives', $this->submission(['tgl_penyerahan' => '2025-09-15', 'boxes' => [
+            ['title' => 'Box Lama', 'physical_condition' => 'Baik', 'periode' => '1 Bulan', 'items' => [['document_name' => 'Kontrak', 'period_start' => '2025-03', 'period_end' => '2026-11', 'notes' => 'x']]],
+        ]]))->assertSessionHasNoErrors();
+
+        $this->assertSame('2025-10-31 00:00:00', DB::table('archives')->value('retention_expiry_date'));
+        $this->assertSame(['2025-03', '2025-09'], array_values((array) DB::table('archive_items')->first(['period_start', 'period_end'])));
+    }
+
     public function test_submit_validation_matches_laravel7_required_fields(): void
     {
         $this->actingAs($this->picHcs)->post('/archives', ['submit_action' => 'submit'])

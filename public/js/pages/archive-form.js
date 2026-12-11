@@ -18,15 +18,21 @@
     document.addEventListener('alpine:init', function () {
         window.Alpine.data('archiveForm', function () {
             var config = JSON.parse(document.getElementById('archive-form-config').textContent);
-            var month = config.currentMonth;
-            var blankItem = function () { return copyItem({ period_start: month, period_end: month }); };
+            /* Latest selectable document month: the handover date's month, never after this month (owner 2026-12-11).
+               A year still being typed (0002, 0202) is ignored. */
+            var handover = config.tglPenyerahan;
+            var lastMonth = function () {
+                var m = String(handover || '').slice(0, 7);
+                return m >= '2000-01' && m < config.currentMonth ? m : config.currentMonth;
+            };
+            var blankItem = function () { return copyItem({ period_start: lastMonth(), period_end: lastMonth() }); };
 
             var core = {
                 config: config,
                 departments: config.departments,
                 deptId: String(config.deptId || ''),
                 tglPenyerahan: config.tglPenyerahan,
-                currentMonth: month,
+                lastMonth: lastMonth(),
                 activeBox: 0,
                 boxes: [],
                 duplicate: { source: 0, mode: 'full', selected: [] },
@@ -37,6 +43,21 @@
                     this.boxes = start.map(function (b) { return self.newBox(b, b.items || []); });
                     this.boxes.forEach(function (box) { self.onBoxSubDeptChange(box, true); });
                     this.initSubmit();
+                    this.syncHandover();
+                },
+
+                /* Handover date filled in (or restored): document months after its month move back to it; rows
+                   still without a document name simply follow it. On blur, not per key: months being typed are partial. */
+                syncHandover: function () {
+                    var self = this, before = lastMonth();
+                    handover = this.tglPenyerahan;
+                    this.lastMonth = lastMonth();
+                    this.boxes.forEach(function (box) {
+                        box.items.forEach(function (it) {
+                            if (!self.itemHasData(it) && it.period_start === before && it.period_end === before) { it.period_start = it.period_end = self.lastMonth; }
+                            self.validatePeriod(it);
+                        });
+                    });
                 },
 
                 newBox: function (from, items) {
@@ -92,7 +113,7 @@
                     var items = d.mode === 'metadata_only' ? [] : source.items.filter(function (it) { return d.mode === 'full' || d.selected.indexOf(it.id) >= 0; });
                     if (!items.length) {
                         var available = this.masterFor(source);
-                        items = [copyItem({ document_name: available.length ? available[0].name : '', period_start: month, period_end: month })];
+                        items = [copyItem({ document_name: available.length ? available[0].name : '', period_start: lastMonth(), period_end: lastMonth() })];
                     }
                     this.boxes.push(this.newBox({
                         title: source.title ? source.title + ' (Salinan)' : '', sub_department_id: source.sub_department_id, document_type: source.document_type,
@@ -110,7 +131,7 @@
                 /* Document lines: a new line copies the last one (Laravel 7). */
                 addItems: function (boxIndex, count) {
                     var box = this.boxes[boxIndex];
-                    var last = box.items[box.items.length - 1] || { period_start: month, period_end: month };
+                    var last = box.items[box.items.length - 1] || { period_start: lastMonth(), period_end: lastMonth() };
                     for (var i = 0; i < count; i++) { box.items.push(copyItem(last)); }
                 },
                 duplicateItem: function (boxIndex, itemIndex) {
@@ -126,8 +147,9 @@
                         .then(function (ok) { if (ok) { box.items.splice(itemIndex, 1); } });
                 },
                 validatePeriod: function (it) {
-                    if (it.period_end && it.period_end > month) { it.period_end = month; }
-                    if (it.period_start && it.period_start > month) { it.period_start = month; }
+                    var max = lastMonth();
+                    if (it.period_end && it.period_end > max) { it.period_end = max; }
+                    if (it.period_start && it.period_start > max) { it.period_start = max; }
                     if (it.period_start && it.period_end && it.period_start > it.period_end) { it.period_start = it.period_end; }
                 },
                 duplicateInfo: function (box, it, index) {
@@ -155,7 +177,7 @@
                 calculatedRange: function (box) {
                     var starts = box.items.map(function (it) { return it.period_start; }).filter(Boolean).sort();
                     var ends = box.items.map(function (it) { return it.period_end; }).filter(Boolean).sort();
-                    if (!starts.length || !ends.length) { return month; }
+                    if (!starts.length || !ends.length) { return lastMonth(); }
                     return starts[0] === ends[ends.length - 1] ? starts[0] : starts[0] + ' s/d ' + ends[ends.length - 1];
                 },
 

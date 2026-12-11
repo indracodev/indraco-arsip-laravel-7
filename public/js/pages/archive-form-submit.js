@@ -171,7 +171,7 @@
                 var text = (event.clipboardData || window.clipboardData).getData('text');
                 if (!text || (text.indexOf('\t') < 0 && text.indexOf('\n') < 0)) { return; }
                 event.preventDefault();
-                var month = this.currentMonth;
+                var month = this.lastMonth;
                 var fix = function (v, fallback) { v = (v || '').replace('/', '-').substring(0, 7); return /^\d{4}-\d{2}$/.test(v) ? v : fallback; };
                 var rows = text.trim().split(/\r?\n/).map(function (line) {
                     var cols = line.split('\t').map(function (c) { return c.trim().replace(/^["']|["']$/g, ''); });

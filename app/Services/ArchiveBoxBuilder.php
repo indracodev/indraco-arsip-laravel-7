@@ -29,14 +29,15 @@ final class ArchiveBoxBuilder
 
     /**
      * Document lines of one box; lines without a document name are skipped. A submission clamps
-     * periods to the current month and start <= end (Laravel 7), a draft keeps them as typed.
+     * periods to the handover month (never after the current month) and start <= end, a draft keeps
+     * them as typed.
      *
      * @param  array<int, array<string, mixed>>  $rawItems
      * @return list<array{item_number: int, document_name: string, period_start: string|null, period_end: string|null, period_text: string|null, notes: string|null}>
      */
-    public function items(array $rawItems, bool $clamp): array
+    public function items(array $rawItems, bool $clamp, ?Carbon $handover = null): array
     {
-        $currentMonth = now()->format('Y-m');
+        $lastMonth = min(now(), $handover ?? now())->format('Y-m');
         $items = [];
         foreach ($rawItems as $raw) {
             $name = trim((string) ($raw['document_name'] ?? ''));
@@ -46,8 +47,8 @@ final class ArchiveBoxBuilder
             $start = trim((string) ($raw['period_start'] ?? ''));
             $end = trim((string) ($raw['period_end'] ?? ''));
             if ($clamp) {
-                $end = $end !== '' && $end > $currentMonth ? $currentMonth : $end;
-                $start = $start !== '' && $start > $currentMonth ? $currentMonth : $start;
+                $end = $end !== '' && $end > $lastMonth ? $lastMonth : $end;
+                $start = $start !== '' && $start > $lastMonth ? $lastMonth : $start;
                 $start = $start !== '' && $end !== '' && $start > $end ? $end : $start;
             }
             $text = $start !== '' && $end !== '' ? ($start === $end ? $start : "{$start} s/d {$end}") : $start;

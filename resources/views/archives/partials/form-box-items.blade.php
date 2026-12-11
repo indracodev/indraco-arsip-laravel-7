@@ -46,8 +46,8 @@
                                 </div>
                             @endif
                         </td>
-                        <td data-label="PERIODE MULAI"><input type="month" class="control" :id="'item_start_' + bIdx + '_' + iIdx" :name="'boxes[' + bIdx + '][items][' + iIdx + '][period_start]'" x-model="item.period_start" :max="currentMonth" @change="validatePeriod(item)" aria-label="Periode mulai"></td>
-                        <td data-label="PERIODE SELESAI"><input type="month" class="control" :id="'item_end_' + bIdx + '_' + iIdx" :name="'boxes[' + bIdx + '][items][' + iIdx + '][period_end]'" x-model="item.period_end" :max="currentMonth" :min="item.period_start || null" @change="validatePeriod(item)" aria-label="Periode selesai"></td>
+                        <td data-label="PERIODE MULAI"><input type="month" class="control" :id="'item_start_' + bIdx + '_' + iIdx" :name="'boxes[' + bIdx + '][items][' + iIdx + '][period_start]'" x-model="item.period_start" :max="lastMonth" @change="validatePeriod(item)" aria-label="Periode mulai"></td>
+                        <td data-label="PERIODE SELESAI"><input type="month" class="control" :id="'item_end_' + bIdx + '_' + iIdx" :name="'boxes[' + bIdx + '][items][' + iIdx + '][period_end]'" x-model="item.period_end" :max="lastMonth" @change="validatePeriod(item)" aria-label="Periode selesai"></td>
                         <td data-label="KETERANGAN">
                             <textarea class="control" rows="1" maxlength="255" :id="'item_notes_' + bIdx + '_' + iIdx" :name="'boxes[' + bIdx + '][items][' + iIdx + '][notes]'" x-model="item.notes" placeholder="No. berkas fisik / catatan" aria-label="Keterangan"></textarea>
                             <template x-if="duplicateInfo(box, item, iIdx)">
