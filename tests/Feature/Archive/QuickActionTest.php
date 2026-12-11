@@ -38,6 +38,28 @@ class QuickActionTest extends TestCase
         $this->assertSame('approved_booked', DB::table('archives')->where('id', $id)->value('status'));
     }
 
+    public function test_verification_modal_shows_the_attachments_before_the_decision(): void
+    {
+        $id = $this->storedBox($this->hcs, 'BOX-F', 'pending_verification');
+        $this->actingAs($this->gudang)->get("/archives/{$id}/quick")->assertOk()->assertSee('Belum ada scan formulir')->assertDontSee('id="file-viewer"', false);
+
+        DB::table('archives')->where('id', $id)->update(['scan_input_form' => 'archives/form.pdf', 'file_path' => 'archives/lampiran.jpg']);
+        $html = (string) $this->get("/archives/{$id}/quick")->assertOk()
+            ->assertSeeInOrder(['Scan Formulir Input', 'Lampiran Digital', 'Setujui & Generate Box'], false)->getContent();
+        $this->assertSame(1, substr_count($html, 'id="file-viewer"'));
+    }
+
+    public function test_catalog_files_button_opens_the_viewer_for_those_who_may_see_the_box(): void
+    {
+        $id = $this->storedBox($this->fat, 'BOX-FAT');
+        $this->actingAs($this->gudang)->get("/archives/{$id}/files-quick")->assertNotFound();
+
+        DB::table('archives')->where('id', $id)->update(['file_path' => 'archives/lampiran.jpg']);
+        $this->actingAs($this->gudang)->get('/archives')->assertSee("/archives/{$id}/files-quick", false);
+        $this->actingAs($this->gudang)->get("/archives/{$id}/files-quick")->assertOk()->assertSee('data-file-autoshow', false)->assertSee('Lampiran Digital');
+        $this->actingAs($this->picHcs)->get("/archives/{$id}/files-quick")->assertForbidden();
+    }
+
     public function test_catalog_rows_open_quick_modals_for_warehouse_users_only(): void
     {
         $this->storedBox($this->hcs, 'BOX-V', 'pending_verification');

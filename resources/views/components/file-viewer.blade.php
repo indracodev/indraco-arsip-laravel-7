@@ -20,7 +20,7 @@
         @endif
         <div class="viewer__toolbar cluster" data-file-toolbar></div>
         <div class="file-viewer" data-file-stage aria-live="polite"></div>
-        <p class="text-sm text-muted">Scroll mouse untuk zoom, seret untuk menggeser. Tekan <kbd>F</kbd> untuk Layar Penuh, <kbd>Esc</kbd> untuk menutup.</p>
+        <p class="text-sm text-muted">Scroll mouse untuk zoom, seret untuk menggeser. <kbd>←</kbd> <kbd>→</kbd> pindah lampiran. Tekan <kbd>F</kbd> untuk Layar Penuh, <kbd>Esc</kbd> untuk menutup.</p>
     </div>
     <x-slot:footer>
         <a class="btn btn--primary" data-file-download download title="Unduh Berkas Dokumen">Unduh</a>

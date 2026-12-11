@@ -19,6 +19,9 @@
             @endforeach
         </div>
 
-        <x-file-viewer :files="$files" tabs />
+        {{-- Quick modal: the viewer stands beside that modal (quick-archive), not inside it. --}}
+        @empty($quick)
+            <x-file-viewer :files="$files" tabs />
+        @endempty
     @endif
 </x-card>

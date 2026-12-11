@@ -67,7 +67,7 @@
     <td data-label="TERAKHIR DIUBAH" class="table__nowrap">{{ $archive->updated_at?->format('d/m/Y H:i') ?? '-' }}</td>
     <td data-label="BERKAS">
         @if ($files > 0)
-            <span class="badge badge--success" title="{{ $files }} berkas">Ada {{ $files }}</span>
+            <x-button size="sm" data-tone="success" :data-quick="route('archives.files_quick', $archive)" title="Klik untuk melihat lampiran ({{ $files }} berkas)">Ada {{ $files }}</x-button>
         @else
             <span class="badge">Tidak Ada</span>
         @endif

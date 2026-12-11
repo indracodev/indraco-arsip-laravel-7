@@ -18,4 +18,5 @@ Route::post('/archives/{archive}/checkin', [ArchiveVerificationController::class
 Route::post('/archives/{archive}/superadmin-status', ArchiveStatusController::class)->name('archives.superadmin_status')->whereNumber('archive');
 // In-place modals of the catalog / warehouse layout (public/js/quick-modal.js): fragments of the same forms.
 Route::get('/archives/{archive}/quick', [QuickActionController::class, 'archive'])->name('archives.quick')->whereNumber('archive');
+Route::get('/archives/{archive}/files-quick', [QuickActionController::class, 'files'])->name('archives.files_quick')->whereNumber('archive'); // ArchivePolicy@view
 Route::get('/borrowings/{borrowing}/quick', [QuickActionController::class, 'borrowing'])->name('borrowings.quick')->whereNumber('borrowing');

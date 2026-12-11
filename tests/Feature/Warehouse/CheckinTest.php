@@ -132,5 +132,12 @@ class CheckinTest extends TestCase
         $this->assertArrayHasKey($adminOnly, collect(CheckinArchive::options($box))->keyBy('id')->all());
 
         $this->actingAs($this->gudang)->get("/archives/{$box->id}/quick")->assertOk()->assertSee('data-checkin', false)->assertSee('R9-A');
+
+        // The server enforces it too, not only the list.
+        $this->post("/archives/{$box->id}/checkin", ['warehouse_location_id' => $adminOnly])->assertSessionHas('error', 'Akses Ditolak: object ini khusus Super Admin.');
+        $inactive = $add(['rack_code' => 'R7-X', 'is_active' => 0]);
+        $this->post("/archives/{$box->id}/checkin", ['warehouse_location_id' => $inactive])->assertSessionHas('error', "Rak 'R7-X' sedang non-aktif. Pilih rak lain.");
+        $this->assertSame('approved_booked', $this->archive($box->id)->status);
+        $this->actingAs($this->admin)->post("/archives/{$box->id}/checkin", ['warehouse_location_id' => $adminOnly])->assertSessionHas('success');
     }
 }

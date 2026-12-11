@@ -41,6 +41,12 @@ final class CheckinArchive
                 throw new DomainException('Check-in hanya untuk box berstatus Booking Disetujui (status saat ini: '.StatusLabel::archive($fresh->status)['label'].'). Muat ulang halaman.');
             }
             $location = WarehouseLocation::query()->with('warehouse')->findOrFail($locationId);
+            if (! $user->isAdmin() && WarehouseLayout::isAdminOnly($location)) {
+                throw new DomainException('Akses Ditolak: object ini khusus Super Admin.');
+            }
+            if (! $location->getAttribute('is_active')) {
+                throw new DomainException("Rak '{$location->rack_code}' sedang non-aktif. Pilih rak lain.");
+            }
             self::ensureAllowed($location, $fresh);
 
             $slot = $slotId === null ? $this->claimSlot($location, $fresh->id) : $this->claimChosenSlot($location, $slotId, $fresh->id);

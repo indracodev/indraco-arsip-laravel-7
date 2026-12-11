@@ -130,7 +130,13 @@
                             </td>
                             <td data-label="STATUS WORKFLOW"><x-badge-status :status="$archive->status" :rejected="filled($archive->rejection_note)" short />
                             </td>
-                            <td data-label="BERKAS">{{ $files > 0 ? "Ada ({$files})" : 'Tidak Ada' }}</td>
+                            <td data-label="BERKAS">
+                                @if ($files > 0)
+                                    <x-button size="sm" data-tone="success" :data-quick="route('archives.files_quick', $archive)" title="Klik untuk melihat lampiran ({{ $files }} berkas)">Ada {{ $files }}</x-button>
+                                @else
+                                    Tidak Ada
+                                @endif
+                            </td>
                             <td data-label="" class="table__actions">
                                 @if ($isAdmin)
                                     @can('update', $archive)
