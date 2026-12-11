@@ -12,7 +12,9 @@ use App\Services\ActivityLogger;
 use App\Services\NumberingService;
 use App\Services\SystemEventStream;
 use App\Support\StatusLabel;
+use App\Support\WarehouseLayout;
 use DomainException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -70,35 +72,41 @@ final class CheckinArchive
     }
 
     /**
-     * Rack options of the check-in panel (Laravel 7 archives/show select): active racks, filled
-     * count = max(filled slots, stored boxes) as the Laravel 7 accessor, full / other-department
-     * racks disabled.
+     * Racks of the check-in picker (Laravel 7 quick slot modal: gudang -> rak -> slot): active racks,
+     * filled count = max(filled slots, stored boxes) as the Laravel 7 accessor, full / other-department
+     * racks disabled by the same rule as ensureAllowed(). GA / IT racks only for the admin.
      *
-     * @return list<array{id: int, text: string, disabled: bool}>
+     * @return list<array{id: int, text: string, disabled: bool, room: string, rack: string, count: int, capacity: int, full: bool, only: string}>
      */
-    public static function options(Archive $archive): array
+    public static function options(Archive $archive, bool $isAdmin = true): array
     {
         $racks = WarehouseLocation::query()->with('warehouse')
+            ->tap(fn ($q) => WarehouseLayout::visibleTo($q, $isAdmin))
             ->where('location_type', 'rack')->where('is_active', true)
             ->withCount(['slots as filled_slots' => fn ($q) => $q->where(fn ($q) => $q->whereNotNull('archive_id')->orWhere('status', 'filled'))])
             ->withCount(['archives as stored_boxes' => fn ($q) => $q->whereNotIn('status', ['destroyed', 'draft'])])
             ->orderBy('warehouse_id')->orderBy('rack_code')->get();
         $codes = Department::query()->pluck('code', 'id');
+        $rooms = self::rooms();
+        $fat = self::fatIds();
 
-        return $racks->map(function (WarehouseLocation $rack) use ($archive, $codes): array {
+        return $racks->map(function (WarehouseLocation $rack) use ($archive, $codes, $rooms, $fat): array {
             $count = max((int) $rack->getAttribute('filled_slots'), (int) $rack->getAttribute('stored_boxes'));
             $capacity = (int) $rack->getAttribute('box_capacity');
-            $allowed = self::allowedIds($rack);
+            $allowed = self::effectiveIds($rack, $rooms, $fat);
             $full = $capacity > 0 && $count >= $capacity;
             $mismatch = $allowed !== [] && ! in_array((int) $archive->department_id, $allowed, true);
+            $only = collect($allowed)->map(fn (int $id) => $codes[$id] ?? null)->filter()->implode(', ');
             $badge = match (true) {
                 $full => ' [PENUH ⚠️]',
-                $mismatch => ' [Khusus: '.collect($allowed)->map(fn (int $id) => $codes[$id] ?? null)->filter()->implode(', ').']',
+                $mismatch => " [Khusus: {$only}]",
                 $allowed !== [] => ' [Diizinkan ✓]',
                 default => ' [Umum]',
             };
 
-            return ['id' => $rack->id, 'text' => self::fullLocation($rack).$badge." (Terisi {$count}/{$capacity} Box)", 'disabled' => $full || $mismatch];
+            return ['id' => $rack->id, 'text' => self::fullLocation($rack).$badge." (Terisi {$count}/{$capacity} Box)", 'disabled' => $full || $mismatch,
+                'room' => 'GUDANG '.preg_replace('/^GUDANG\s+/i', '', strtoupper(trim((string) ($rack->room_sector ?: $rack->warehouse->name ?? 'UMUM')))),
+                'rack' => $rack->rack_code, 'count' => $count, 'capacity' => $capacity, 'full' => $full, 'only' => $only];
         })->all();
     }
 
@@ -127,20 +135,43 @@ final class CheckinArchive
         return $location->getAttribute('assigned_department_id') ? [(int) $location->getAttribute('assigned_department_id')] : [];
     }
 
+    /**
+     * Departments that may use a rack: its own list, else its room's list, else the FAT lock; [] = all.
+     *
+     * @param  Collection<int|string, WarehouseLocation>  $rooms
+     * @param  list<int>  $fat
+     * @return list<int>
+     */
+    private static function effectiveIds(WarehouseLocation $location, Collection $rooms, array $fat): array
+    {
+        $allowed = self::allowedIds($location);
+        if ($allowed === [] && $location->room_sector && $room = $rooms->get($location->room_sector)) {
+            $allowed = self::allowedIds($room);
+        }
+        $fatLocked = $location->getAttribute('is_fat_locked') || $location->warehouse?->getAttribute('is_fat_locked');
+
+        return $allowed === [] && $fatLocked ? $fat : $allowed;
+    }
+
+    /** @return Collection<int|string, WarehouseLocation> the first room of every sector */
+    private static function rooms(): Collection
+    {
+        return WarehouseLocation::query()->where('location_type', 'room')->orderBy('id')->get()->unique('room_sector')->keyBy('room_sector');
+    }
+
+    /** @return list<int> */
+    private static function fatIds(): array
+    {
+        return Department::query()->whereIn('code', ['FIN', 'FAT', 'FATCLM'])->orWhere('name', 'like', '%FAT%')->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+    }
+
     /** Department / FAT rule of a rack; also used by the Layout Gudang 2D slot placement. */
     public static function ensureAllowed(WarehouseLocation $location, Archive $archive): void
     {
         if ($location->getAttribute('location_type') === 'room') {
             throw new DomainException('Akses Ditolak: Lokasi yang dipilih adalah sektor/ruangan. Silakan pilih baris rak fisik yang tersedia.');
         }
-        $allowed = self::allowedIds($location);
-        if ($allowed === [] && $location->room_sector) {
-            $room = WarehouseLocation::query()->where('location_type', 'room')->where('room_sector', $location->room_sector)->first();
-            $allowed = $room ? self::allowedIds($room) : [];
-        }
-        if ($allowed === [] && ($location->getAttribute('is_fat_locked') || $location->warehouse?->getAttribute('is_fat_locked'))) {
-            $allowed = Department::query()->whereIn('code', ['FIN', 'FAT', 'FATCLM'])->orWhere('name', 'like', '%FAT%')->pluck('id')->map(fn ($id) => (int) $id)->all();
-        }
+        $allowed = self::effectiveIds($location, self::rooms(), self::fatIds());
         if ($allowed !== [] && ! in_array((int) $archive->department_id, $allowed, true)) {
             $codes = Department::query()->whereIn('id', $allowed)->pluck('code')->implode(', ');
             $dept = $archive->department ? "{$archive->department->code} ({$archive->department->name})" : 'Departemen Terkait';

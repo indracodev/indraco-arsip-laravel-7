@@ -99,4 +99,38 @@ class CheckinTest extends TestCase
         $this->assertSame(['Gudang Utama - R1-B / S1 [Umum] (Terisi 0/20 Box)', false], [$options[$this->rack]['text'], $options[$this->rack]['disabled']]);
         $this->assertSame(['Gudang Utama - R2-F / S1 [Khusus: FAT] (Terisi 0/20 Box)', true], [$options[$this->fatRack]['text'], $options[$this->fatRack]['disabled']]);
     }
+
+    public function test_checkin_uses_the_chosen_slot_of_the_rack_once(): void
+    {
+        $slot = (int) DB::table('warehouse_rack_slots')->where('slot_code', 'B13')->value('id');
+        $first = $this->box('A', 'approved_booked', 'IND/A');
+        $second = $this->box('B', 'approved_booked', 'IND/B');
+
+        $this->actingAs($this->gudang)->post("/archives/{$first}/checkin", ['warehouse_location_id' => $this->rack, 'slot_id' => $slot])->assertSessionHas('success');
+        $this->assertSame($slot, (int) $this->archive($first)->warehouse_rack_slot_id);
+
+        $this->post("/archives/{$second}/checkin", ['warehouse_location_id' => $this->rack, 'slot_id' => $slot])
+            ->assertSessionHas('error', "Slot 'B13' sudah terisi atau non-aktif. Muat ulang denah rak.");
+        $this->post("/archives/{$second}/checkin", ['warehouse_location_id' => $this->fatRack, 'slot_id' => $slot])->assertSessionHasErrors('slot_id');
+        $this->assertSame('approved_booked', $this->archive($second)->status);
+    }
+
+    public function test_rack_options_follow_the_room_and_fat_lock_rule_and_hide_admin_only_racks(): void
+    {
+        $add = fn (array $row): int => DB::table('warehouse_locations')->insertGetId($row + ['warehouse_id' => DB::table('warehouses')->value('id'), 'shelf_code' => 'S1', 'box_capacity' => 100]);
+        $add(['rack_code' => 'RUANG', 'location_type' => 'room', 'room_sector' => 'R9', 'assigned_department_ids' => json_encode([$this->fat])]);
+        $byRoom = $add(['rack_code' => 'R9-A', 'room_sector' => 'R9']);
+        $byLock = $add(['rack_code' => 'R8-A', 'room_sector' => 'R8', 'is_fat_locked' => 1]);
+        $adminOnly = $add(['rack_code' => 'GA-1', 'room_sector' => 'GUDANG GA']);
+        $box = Archive::query()->findOrFail($this->box('Booked', 'approved_booked', 'IND/1'));
+
+        $options = collect(CheckinArchive::options($box, false))->keyBy('id');
+        $this->assertTrue($options[$byRoom]['disabled']);
+        $this->assertTrue($options[$byLock]['disabled']);
+        $this->assertSame('GUDANG R9', $options[$byRoom]['room']);
+        $this->assertFalse($options->has($adminOnly));
+        $this->assertArrayHasKey($adminOnly, collect(CheckinArchive::options($box))->keyBy('id')->all());
+
+        $this->actingAs($this->gudang)->get("/archives/{$box->id}/quick")->assertOk()->assertSee('data-checkin', false)->assertSee('R9-A');
+    }
 }

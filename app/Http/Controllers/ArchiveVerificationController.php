@@ -10,6 +10,7 @@ use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 /**
  * Gudang verification hub and rack check-in on the archive detail page (Laravel 7
@@ -43,11 +44,12 @@ class ArchiveVerificationController extends Controller
         Gate::authorize('processWarehouse', Archive::class);
         $data = $request->validate([
             'warehouse_location_id' => ['required', 'integer', 'exists:warehouse_locations,id'],
+            'slot_id' => ['nullable', 'integer', Rule::exists('warehouse_rack_slots', 'id')->where('warehouse_location_id', $request->integer('warehouse_location_id'))],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
         try {
-            $message = $action->handle($this->user($request), $archive, (int) $data['warehouse_location_id'], $data['notes'] ?? null);
+            $message = $action->handle($this->user($request), $archive, (int) $data['warehouse_location_id'], $data['notes'] ?? null, isset($data['slot_id']) ? (int) $data['slot_id'] : null);
         } catch (DomainException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }

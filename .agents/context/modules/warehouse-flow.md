@@ -29,7 +29,7 @@ Status: dibangun (putaran D) — menunggu verifikasi koordinator (uji browser) +
 - Bukti: 6 proses paralel × 10 nomor ke salinan DB → 60 nomor unik, berurutan 0014–0073, counter +60.
 
 ## Tampilan
-- Panel di detail arsip: `views/archives/partials/show-side-gudang.blade.php` (Hub Verifikasi + modal tolak, Check-in + pilihan rak L7 "[Umum]/[Diizinkan ✓]/[Khusus: …]/[PENUH ⚠️] (Terisi n/kapasitas Box)", kartu "Ubah Status Workflow" + modal). Modal terbuka lagi bila validasi gagal (`public/js/pages/verify-panel.js`).
+- Panel di detail arsip: `views/archives/partials/show-side-gudang.blade.php` (Hub Verifikasi + modal tolak, Check-in bertahap seperti quick slot modal L7 sejak 2026-12-11: 1. gudang → 2. rak → 3. grid 100 slot, klik = pilih / klik 2x = konfirmasi simpan; `public/js/pages/checkin-picker.js` + grid bersama `public/js/rack-grid.js`; POST checkin menerima `slot_id` opsional, kosong = slot kosong pertama; data rak = `CheckinArchive::options` dengan label L7 "[Umum]/[Diizinkan ✓]/[Khusus: …]/[PENUH ⚠️] (Terisi n/kapasitas Box)", kartu "Ubah Status Workflow" + modal). Modal terbuka lagi bila validasi gagal (`public/js/pages/verify-panel.js`).
 - Label: `views/archives/labels.blade.php` + `public/css/pages/labels.css` (mm, px L7 × 0,75 = pt) + `public/js/pages/label-print.js` (QR `js/vendor/qrcode.min.js` lokal, sama dengan L7, 76 px level M; tombol Format Stiker 10x10 / Form A5, Cetak Label, Kembali). Dibuka sebagai halaman (L7: modal iframe `?embed=1`; `?json` tidak dibangun).
 - Belum: tombol Antrean Verifikasi / Di Gudang / ubah status / Cetak Label (batch) di **katalog** dan dashboard gudang (di luar lingkup putaran D; route sudah ada).
 

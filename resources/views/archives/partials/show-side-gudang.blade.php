@@ -40,29 +40,33 @@
     @endif
 
     @if ($archive->status === 'approved_booked')
+        {{-- Laravel 7 quick slot modal: 1. gudang -> 2. rak -> 3. grid 100 slot (klik = pilih, klik 2x = simpan).
+             Asset di sini (bukan @push) karena panel ini juga dimuat sebagai fragmen modal cepat. --}}
+        <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/pages/warehouse-layout.css') }}">
         <x-card title="Check-in Fisik & Penempatan Rak Gudang">
-            <form method="POST" action="{{ route('archives.checkin', $archive) }}" class="stack">
+            <form method="POST" action="{{ route('archives.checkin', $archive) }}" class="stack" data-checkin
+                data-box="{{ $archive->box_number ?: $archive->title }}" data-slots-url="{{ route('api.warehouse.locations.slots', ['location' => 0]) }}">
                 @csrf
                 @isset($quick)<input type="hidden" name="redirect_to" value="back">@endisset
-                <div class="meta-grid">
-                    <x-field label="Pilih Lokasi Rak Gudang Available" for="warehouse_location_id" required error="warehouse_location_id">
-                        <select name="warehouse_location_id" id="warehouse_location_id" class="control" required>
-                            <option value="">-- Pilih Slot Rak Gudang Available --</option>
-                            @foreach (\App\Actions\Warehouse\CheckinArchive::options($archive) as $rack)
-                                <option value="{{ $rack['id'] }}" @disabled($rack['disabled']) @selected((string) old('warehouse_location_id') === (string) $rack['id'])>{{ $rack['text'] }}</option>
-                            @endforeach
-                        </select>
-                    </x-field>
-                    <x-field label="Catatan Penerimaan" for="notes" optional error="notes">
-                        <x-input name="notes" maxlength="500" placeholder="Contoh: Fisik diterima segel utuh" :value="old('notes')" />
-                    </x-field>
-                </div>
-                <div class="cluster">
-                    <span class="topbar__spacer"></span>
-                    <x-button type="submit" variant="primary">Konfirmasi Check-in Ke Gudang</x-button>
+                <input type="hidden" name="warehouse_location_id">
+                <input type="hidden" name="slot_id">
+                <script type="application/json">{!! json_encode(\App\Actions\Warehouse\CheckinArchive::options($archive, auth()->user()->isAdmin()), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) !!}</script>
+                <p class="text-muted">Pilih gudang → pilih rak → klik slot kosong (hijau), lalu konfirmasi. Klik 2x pada slot untuk langsung menyimpan.</p>
+                <nav class="cluster" data-ck="steps" aria-label="Langkah penempatan"></nav>
+                <div data-ck="body" aria-live="polite"><p class="text-muted" role="status">Memuat daftar gudang...</p></div>
+                @error('warehouse_location_id')<span class="field__error" role="alert">{{ $message }}</span>@enderror
+                @error('slot_id')<span class="field__error" role="alert">Slot tidak ditemukan di rak ini. Pilih ulang slot.</span>@enderror
+                <x-field label="Catatan Penerimaan" for="notes" optional error="notes">
+                    <x-input name="notes" maxlength="500" placeholder="Contoh: Fisik diterima segel utuh" :value="old('notes')" />
+                </x-field>
+                <div class="ck-bar">
+                    <strong data-ck="picked">Belum ada slot dipilih</strong>
+                    <x-button type="submit" variant="primary" data-ck="save" disabled>Konfirmasi Check-in Ke Gudang</x-button>
                 </div>
             </form>
         </x-card>
+        <script src="{{ \App\Support\Asset::url('js/rack-grid.js') }}" defer></script>
+        <script src="{{ \App\Support\Asset::url('js/pages/checkin-picker.js') }}" defer></script>
     @endif
 
     {{-- Laravel 7: the status button is for the Super Admin on every row; PIC Gudang only on pending_destruction rows. --}}

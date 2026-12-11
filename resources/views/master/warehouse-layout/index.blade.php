@@ -8,6 +8,7 @@
 
 @push('scripts')
     <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/pages/warehouse-layout.css') }}">
+    <script src="{{ \App\Support\Asset::url('js/rack-grid.js') }}" defer></script>
     @foreach (['', '-render', '-pointer', '-panel', '-forms', '-batch', '-rack'] as $part)
         <script src="{{ \App\Support\Asset::url('js/pages/warehouse-layout'.$part.'.js') }}" defer></script>
     @endforeach

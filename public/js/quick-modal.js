@@ -12,6 +12,7 @@
             if (old.type && old.type !== 'text/javascript') { return; }
             var script = document.createElement('script');
             Array.prototype.forEach.call(old.attributes, function (a) { script.setAttribute(a.name, a.value); });
+            script.async = false; /* keep the order of the fragment's scripts */
             script.textContent = old.textContent;
             old.replaceWith(script);
         });

@@ -9,7 +9,6 @@
 
     function $(name) { return modal.querySelector('[data-f="' + name + '"]'); }
     function part(name, on) { Array.prototype.forEach.call(modal.querySelectorAll('[data-slot="' + name + '"]'), function (el) { el.hidden = !on; }); }
-    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) { n.className = cls; } if (text !== undefined) { n.textContent = text; } return n; }
 
     function open(slotCode) {
         rack = WL.current();
@@ -39,41 +38,11 @@
     }
 
     function build() {
-        var box = document.getElementById('wl-levels'), frag = document.createDocumentFragment(), count = { empty: 0, filled: 0, expired: 0 };
-        for (var level = 5; level >= 1; level--) {
-            var block = el('div', 'wl-level'), first = (level - 1) * 20;
-            var head = el('div', 'wl-level__head');
-            head.appendChild(el('strong', '', 'LVL ' + level));
-            head.appendChild(el('span', '', '20 Box (Nomor ' + (first + 1) + ' — ' + (first + 20) + ')'));
-            block.appendChild(head);
-            [['Baris Atas (10 Box TB 30g)', first + 11], ['Baris Bawah (10 Box TB 30g)', first + 1]].forEach(function (row) {
-                block.appendChild(el('div', 'wl-level__head', row[0] + ' · ' + row[1] + ' — ' + (row[1] + 9)));
-                var grid = el('div', 'wl-level__row');
-                for (var n = row[1]; n < row[1] + 10; n++) { grid.appendChild(cell(n, slots[n], count)); }
-                block.appendChild(grid);
-            });
-            frag.appendChild(block);
-        }
-        box.textContent = '';
-        box.appendChild(frag);
+        var count = window.dmsRackGrid(document.getElementById('wl-levels'), slots);
         $('rk-empty').textContent = count.empty;
         $('rk-filled').textContent = count.filled;
         $('rk-expired').textContent = count.expired;
         dim();
-    }
-
-    function cell(n, s, count) {
-        var status = s ? s.status : 'empty', b = el('button', 'wl-cell wl-cell--' + status);
-        b.type = 'button';
-        b.disabled = !s;
-        if (s) { b.setAttribute('data-id', s.id); }
-        b.appendChild(el('b', '', '#' + n));
-        b.appendChild(el('span', '', s && s.archive ? 'TERISI' : status === 'inactive' ? 'Non-Aktif' : 'Kosong'));
-        if (s && s.archive) { b.appendChild(el('span', '', s.archive.retention || s.archive.periode || s.archive.department)); }
-        b.title = 'Box #' + n + ': ' + (s && s.archive ? (s.archive.box_number || 'Box') + ' - ' + s.archive.title : 'Slot Kosong');
-        var key = { expired: 'expired', filled: 'filled', near_exp: 'filled', empty: 'empty' }[status];
-        if (key) { count[key]++; }
-        return b;
     }
 
     function matches(s) {
